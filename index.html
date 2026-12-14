@@ -1,1035 +1,533 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TubePulse — YouTube Newsletter Lead Finder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg-app: #090d16;
-      --bg-surface: #111827;
-      --bg-surface-2: #182235;
-      --bg-input: #0b1120;
-      --border-subtle: #1f2937;
-      --border-strong: #334155;
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-      --emerald: #10b981;
-      --emerald-hover: #059669;
-      --emerald-soft: rgba(16, 185, 129, 0.14);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --rose: #f43f5e;
-      --rose-soft: rgba(244, 63, 94, 0.14);
-      --indigo: #6366f1;
-      --indigo-soft: rgba(99, 102, 241, 0.15);
-      --radius-lg: 16px;
-      --radius-md: 11px;
-      --radius-sm: 8px;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --shadow-card: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: var(--font-sans);
-      background-color: var(--bg-app);
-      color: var(--text-primary);
-      line-height: 1.5;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* Scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: var(--bg-app); }
-    ::-webkit-scrollbar-thumb { background: #293548; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3b4b66; }
-
-    /* Layout Containers */
-    .container {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* Sticky Topbar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(9, 13, 22, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .topbar-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      min-height: 68px;
-      padding: 10px 0;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--emerald), #047857);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-weight: 800;
-      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
-      flex-shrink: 0;
-    }
-    .brand-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand-tag {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--emerald-soft);
-      color: var(--emerald);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .quota-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-    }
-    .quota-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
-    }
-    .quota-dot.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-    .quota-dot.crit { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 9px 14px;
-      border-radius: var(--radius-md);
-      font-family: var(--font-sans);
-      font-size: 0.82rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary {
-      background: var(--emerald);
-      color: #032219;
-      font-weight: 700;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
-    }
-    .btn-primary:hover:not(:disabled) { background: #34d399; transform: translateY(-1px); }
-    .btn-amber {
-      background: var(--amber);
-      color: #1f1300;
-      font-weight: 700;
-    }
-    .btn-amber:hover:not(:disabled) { background: #fbbf24; }
-    .btn-secondary {
-      background: var(--bg-surface-2);
-      color: var(--text-primary);
-      border-color: var(--border-strong);
-    }
-    .btn-secondary:hover:not(:disabled) { background: #223049; border-color: #475569; }
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-secondary);
-      border-color: var(--border-subtle);
-    }
-    .btn-ghost:hover:not(:disabled) { background: var(--bg-surface); color: var(--text-primary); }
-    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: var(--radius-sm); }
-
-    /* Cards & Panels */
-    .panel {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--shadow-card);
-      margin-top: 20px;
-    }
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-    .panel-title {
-      font-size: 0.96rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* API Setup Drawer */
-    .api-drawer {
-      border-color: rgba(245, 158, 11, 0.35);
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, var(--bg-surface) 100%);
-    }
-    .api-drawer.configured {
-      border-color: var(--border-subtle);
-      background: var(--bg-surface);
-    }
-    .api-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .input-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 240px;
-    }
-    input[type="text"], input[type="password"], input[type="number"], select, textarea {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border-strong);
-      color: var(--text-primary);
-      border-radius: var(--radius-md);
-      padding: 10px 13px;
-      font-family: var(--font-sans);
-      font-size: 0.85rem;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    input.mono-input, textarea.mono-input { font-family: var(--font-mono); font-size: 0.8rem; }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--emerald);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
-    }
-
-    .guide-box {
-      margin-top: 16px;
-      padding: 16px;
-      border-radius: var(--radius-md);
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-    }
-    .guide-box ol {
-      margin-left: 18px;
-      margin-top: 8px;
-      display: grid;
-      gap: 6px;
-    }
-    .guide-box code {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      background: var(--bg-surface-2);
-      padding: 2px 6px;
-      border-radius: 5px;
-      color: var(--amber);
-    }
-
-    /* Search & Qualification Grid */
-    .search-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 16px;
-    }
-    .col-12 { grid-column: span 12; }
-    .col-6 { grid-column: span 6; }
-    .col-4 { grid-column: span 4; }
-    .col-3 { grid-column: span 3; }
-
-    @media (max-width: 960px) {
-      .col-4, .col-3 { grid-column: span 6; }
-    }
-    @media (max-width: 640px) {
-      .col-6, .col-4, .col-3 { grid-column: span 12; }
-    }
-
-    .field-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-    .chips-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .chip {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 500;
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .chip:hover {
-      border-color: var(--emerald);
-      color: var(--emerald);
-      background: var(--emerald-soft);
-    }
-
-    /* Segmented Button Groups */
-    .seg-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .seg-btn {
-      flex: 1;
-      min-width: fit-content;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      font-size: 0.77rem;
-      font-weight: 600;
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.15s;
-      text-align: center;
-    }
-    .seg-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
-    .seg-btn.active {
-      background: var(--emerald-soft);
-      border-color: var(--emerald);
-      color: var(--emerald);
-    }
-
-    .sub-inputs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    /* Toggle Switch */
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      cursor: pointer;
-      user-select: none;
-    }
-    .toggle-row input { width: auto; accent-color: var(--emerald); transform: scale(1.15); cursor: pointer; }
-
-    /* Stats Summary Bar */
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-top: 20px;
-    }
-    @media (max-width: 820px) { .stats-bar { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 460px) { .stats-bar { grid-template-columns: 1fr; } }
-
-    .stat-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-    }
-    .stat-label { font-size: 0.73rem; color: var(--text-secondary); font-weight: 600; }
-    .stat-val { font-size: 1.45rem; font-weight: 800; font-family: var(--font-mono); margin-top: 2px; }
-
-    /* Results Toolbar */
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 14px 16px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      margin-top: 20px;
-    }
-    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .filter-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .filter-pill.active {
-      background: var(--text-primary);
-      color: var(--bg-app);
-      border-color: var(--text-primary);
-    }
-
-    .toolbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Lead Cards Grid */
-    .leads-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(390px, 1fr));
-      gap: 16px;
-      margin-top: 16px;
-      padding-bottom: 48px;
-    }
-    @media (max-width: 480px) { .leads-grid { grid-template-columns: 1fr; } }
-
-    .lead-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      transition: border-color 0.18s, transform 0.18s;
-      position: relative;
-    }
-    .lead-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-    .lead-card.prime { border-left: 3px solid var(--emerald); }
-    .lead-card.has-nl { opacity: 0.78; border-left: 3px solid var(--rose); }
-
-    .lead-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .channel-info {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-    .avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border-strong);
-      flex-shrink: 0;
-    }
-    .channel-name {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .channel-meta {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Status Badges */
-    .badge-stack {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.71rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-    }
-    .badge-prime { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
-    .badge-email { background: var(--indigo-soft); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.35); }
-    .badge-captcha { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
-    .badge-nl { background: var(--rose-soft); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
-    .badge-score { background: var(--bg-input); color: var(--text-secondary); border: 1px solid var(--border-subtle); font-family: var(--font-mono); }
-
-    /* Video Preview Box inside Card */
-    .video-box {
-      display: flex;
-      gap: 11px;
-      padding: 10px;
-      border-radius: var(--radius-md);
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      text-decoration: none;
-      color: inherit;
-      transition: border-color 0.15s;
-    }
-    .video-box:hover { border-color: var(--emerald); }
-    .video-thumb {
-      width: 96px;
-      height: 54px;
-      border-radius: 7px;
-      object-fit: cover;
-      background: var(--bg-surface-2);
-      flex-shrink: 0;
-    }
-    .video-title {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      line-height: 1.35;
-    }
-    .video-stats {
-      font-size: 0.71rem;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      margin-top: 4px;
-    }
-
-    /* Contact & Links Section */
-    .contact-box {
-      font-size: 0.78rem;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .email-pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .email-tag {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      background: rgba(16, 185, 129, 0.12);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 3px 9px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .email-tag:hover { background: rgba(16, 185, 129, 0.24); }
-    .links-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-    .ext-link {
-      font-size: 0.71rem;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--bg-surface-2);
-      color: var(--text-secondary);
-      text-decoration: none;
-      border: 1px solid var(--border-subtle);
-      max-width: 185px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .ext-link:hover { color: var(--text-primary); border-color: var(--border-strong); }
-    .ext-link.bio-tool { color: var(--amber); border-color: rgba(245, 158, 11, 0.3); }
-    .ext-link.nl-tool { color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
-
-    .card-footer {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-subtle);
-    }
-    .card-footer .btn { flex: 1; }
-
-    /* Compact Table View */
-    .table-wrap {
-      margin-top: 16px;
-      margin-bottom: 48px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      overflow-x: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8rem;
-      text-align: left;
-    }
-    th {
-      padding: 12px 14px;
-      background: var(--bg-surface-2);
-      color: var(--text-secondary);
-      font-weight: 700;
-      font-size: 0.73rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      border-bottom: 1px solid var(--border-subtle);
-      white-space: nowrap;
-    }
-    td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border-subtle);
-      vertical-align: middle;
-    }
-    tr:hover td { background: rgba(255, 255, 255, 0.02); }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 7, 18, 0.8);
-      backdrop-filter: blur(6px);
-      z-index: 60;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      width: 100%;
-      max-width: 680px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-    }
-
-    /* Empty & Loading States */
-    .state-box {
-      text-align: center;
-      padding: 56px 24px;
-      background: var(--bg-surface);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-lg);
-      margin-top: 20px;
-    }
-    .spinner {
-      width: 36px;
-      height: 36px;
-      border: 3px solid var(--border-strong);
-      border-top-color: var(--emerald);
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
-      margin: 0 auto 14px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* Toast */
-    .toast-wrap {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 80;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-    }
-    .toast {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid var(--emerald);
-      padding: 10px 15px;
-      border-radius: var(--radius-md);
-      font-size: 0.8rem;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      animation: slideUp 0.2s ease-out;
-    }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
     @keyframes slideUp {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .hidden { display: none !important; }
+    .animate-toast { animation: slideUp 0.18s ease-out forwards; }
   </style>
 </head>
-<body>
+<body class="bg-[#0b0f19] text-slate-100 font-sans antialiased min-h-screen selection:bg-emerald-500/20 selection:text-emerald-300">
 
   <!-- Toast Container -->
-  <div id="toast-wrap" class="toast-wrap"></div>
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Sticky Topbar -->
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <div class="brand-logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+  <header class="sticky top-0 z-40 bg-[#0b0f19]/90 backdrop-blur-md border-b border-[#1e293b]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold shadow-lg shadow-emerald-500/20 shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
           </svg>
         </div>
         <div>
-          <div class="brand-title">
-            TubePulse
-            <span class="brand-tag">$0 GITHUB PAGES EDITION</span>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">TubePulse</h1>
+            <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              SAVED WORKFLOW
+            </span>
           </div>
-          <div class="brand-sub">Discover recent YouTube creators without newsletters &amp; export qualified leads</div>
+          <p class="text-xs text-slate-400 hidden sm:block">Multi-keyword YouTube creator prospecting &amp; batch CSV export</p>
         </div>
       </div>
 
-      <div class="topbar-actions">
-        <div class="quota-pill" title="YouTube Data API v3 grants 100 search.list calls/day (100 units each) within a 10,000-unit daily pool. Tracked locally per day.">
-          <span id="quota-dot" class="quota-dot"></span>
-          <span id="quota-text">Search Calls Today: 0 / 100</span>
+      <!-- Navigation & Quota Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <!-- Main Workspace Switcher -->
+        <div class="inline-flex p-1 rounded-xl bg-[#111827] border border-[#1e293b]">
+          <button
+            id="nav-search-btn"
+            onclick="switchWorkspace('search')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            Search Results
+          </button>
+          <button
+            id="nav-saved-btn"
+            onclick="switchWorkspace('saved')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            Saved List
+            <span id="saved-count-badge" class="font-mono text-[11px] px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
+          </button>
         </div>
-        <button class="btn btn-secondary btn-sm" onclick="openPitchModal()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          Pitch Template
+
+        <!-- Daily Search Quota Pill -->
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#111827] border border-[#1e293b] font-mono text-xs text-slate-300" title="YouTube Data API v3 provides 100 search.list calls/day separate from the 10,000-unit default pool.">
+          <span id="quota-dot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          <span id="quota-text">Search Calls: 0/100</span>
+        </div>
+
+        <!-- Pitch Modal Trigger -->
+        <button onclick="openPitchModal()" class="px-3 py-1.5 rounded-xl bg-[#111827] hover:bg-slate-800 border border-[#1e293b] text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span class="hidden sm:inline">Pitch Template</span>
         </button>
-        <button class="btn btn-ghost btn-sm" onclick="toggleApiDrawer()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+
+        <!-- API Key Drawer Trigger -->
+        <button onclick="toggleApiDrawer()" class="px-3 py-1.5 rounded-xl bg-[#111827] hover:bg-slate-800 border border-[#1e293b] text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
           API Key
         </button>
       </div>
     </div>
   </header>
 
-  <main class="container">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 pb-20">
 
-    <!-- 1. API KEY MANAGEMENT & SETUP DRAWER -->
-    <section id="api-drawer" class="panel api-drawer">
-      <div class="panel-header" style="margin-bottom: 10px;">
-        <div class="panel-title">
-          <span id="api-status-icon">🔑</span>
-          <span id="api-drawer-heading">Step 1: Connect Your Free YouTube Data API v3 Key</span>
+    <!-- 1. API KEY CONFIGURATION DRAWER -->
+    <section id="api-drawer" class="rounded-2xl bg-[#111827] border border-amber-500/35 p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span id="api-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <h2 id="api-heading" class="text-sm font-bold text-white">Step 1: Connect Your Free YouTube Data API v3 Key</h2>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-ghost btn-sm" onclick="toggleSetupGuide()">How to Get Your Free API Key in 2 Minutes</button>
-          <button id="hide-api-btn" class="btn btn-ghost btn-sm hidden" onclick="toggleApiDrawer()">Hide</button>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleSetupGuide()" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 underline">
+            2-Minute Free Setup Guide
+          </button>
+          <button id="close-api-btn" onclick="toggleApiDrawer()" class="hidden px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-slate-300 hover:text-white">
+            Hide
+          </button>
         </div>
       </div>
 
-      <div class="api-row">
-        <div class="input-wrap">
-          <input type="password" id="api-key-input" class="mono-input" placeholder="Paste AIzaSy... Google Cloud YouTube Data API v3 Key" autocomplete="off" />
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="relative flex-1 min-w-[240px]">
+          <input
+            id="api-key-input"
+            type="password"
+            placeholder="Paste your AIzaSy... YouTube Data API v3 key"
+            autocomplete="off"
+            class="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-[#0b0f19] border border-[#1e293b] focus:border-indigo-500 focus:outline-none font-mono text-xs text-slate-100"
+          />
+          <button
+            id="toggle-vis-btn"
+            type="button"
+            onclick="toggleKeyVisibility()"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800/80"
+          >
+            Show
+          </button>
         </div>
-        <button class="btn btn-ghost btn-sm" onclick="toggleKeyVisibility()" id="toggle-vis-btn">Show</button>
-        <button class="btn btn-amber" onclick="saveApiKey()">Save Key Locally</button>
-        <button class="btn btn-ghost btn-sm" onclick="clearApiKey()">Clear</button>
+        <button onclick="saveApiKey()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-sm">
+          Save Key
+        </button>
+        <button onclick="clearApiKey()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+          Clear
+        </button>
       </div>
-      <p style="font-size: 0.74rem; color: var(--text-muted); margin-top: 8px;">
-        🔒 <strong>100% Client-Side Privacy:</strong> Your key is saved only in your browser's <code style="font-family:var(--font-mono);">localStorage</code> and sent directly to <code style="font-family:var(--font-mono);">https://www.googleapis.com</code>.
+      <p class="text-[11px] text-slate-400 mt-2">
+        Stored locally in <code class="font-mono text-slate-300">localStorage</code> (<code class="font-mono text-slate-300">tubepulse_api_key</code>) and sent strictly to <code class="font-mono text-slate-300">googleapis.com</code>.
       </p>
 
-      <!-- Collapsible 2-Minute Setup Guide -->
-      <div id="setup-guide" class="guide-box hidden">
-        <strong style="color: var(--text-primary); font-size: 0.86rem;">How to Get a Free YouTube Data API v3 Key &amp; Lock It to GitHub Pages:</strong>
-        <ol>
-          <li>Go to <a href="https://console.cloud.google.com/" target="_blank" rel="noopener" style="color:var(--emerald);">Google Cloud Console</a>, sign in with any Google account, and click <strong>Select a project &rarr; New Project</strong> (no billing card required).</li>
-          <li>In the left sidebar, open <strong>APIs &amp; Services &rarr; Library</strong>, search for <code>YouTube Data API v3</code>, and click <strong>Enable</strong>.</li>
-          <li>Go to <strong>APIs &amp; Services &rarr; Credentials</strong>, click <strong>+ Create Credentials &rarr; API Key</strong>, and copy your key.</li>
-          <li><strong>Recommended Security for GitHub Pages:</strong> Click <strong>Edit API key</strong> &rarr; under <em>Application restrictions</em> choose <strong>Websites (HTTP referrers)</strong> and add <code>https://YOUR-USERNAME.github.io/*</code>. Under <em>API restrictions</em>, restrict the key strictly to <code>YouTube Data API v3</code>.</li>
+      <!-- Collapsible Setup Guide -->
+      <div id="setup-guide" class="hidden mt-4 p-4 rounded-xl bg-[#0b0f19] border border-[#1e293b] text-xs text-slate-300 space-y-2">
+        <p class="font-bold text-white">How to get a free YouTube Data API v3 key (no billing card needed):</p>
+        <ol class="list-decimal list-inside space-y-1.5 text-slate-400">
+          <li>Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener" class="text-emerald-400 underline">Google Cloud Console</a> and create a new project (e.g., <code class="font-mono text-slate-200">TubePulse</code>).</li>
+          <li>Navigate to <strong class="text-slate-200">APIs &amp; Services &rarr; Library</strong>, search for <code class="font-mono text-amber-300">YouTube Data API v3</code>, and click <strong class="text-slate-200">Enable</strong>.</li>
+          <li>Go to <strong class="text-slate-200">Credentials &rarr; + Create Credentials &rarr; API Key</strong> (choose <strong class="text-slate-200">Public data</strong> if prompted) and copy the key.</li>
+          <li><em>Optional GitHub Pages Lock:</em> Edit the key in Google Cloud &rarr; set <strong class="text-slate-200">API restrictions</strong> to <code class="font-mono text-slate-200">YouTube Data API v3</code> and <strong class="text-slate-200">Website restrictions</strong> to <code class="font-mono text-slate-200">https://YOUR-USERNAME.github.io/*</code>.</li>
         </ol>
       </div>
     </section>
 
-    <!-- 2. SEARCH & QUALIFICATION CONTROL PANEL -->
-    <section class="panel">
-      <div class="panel-header">
-        <div class="panel-title">
-          <span>🎯</span>
-          <span>Step 2: Configure Niche, Timeframe &amp; Creator Qualification Filters</span>
-        </div>
-        <span id="cost-estimate-badge" style="font-family:var(--font-mono); font-size:0.74rem; color:var(--emerald); background:var(--emerald-soft); padding:4px 10px; border-radius:8px;">
-          Est. Cost: 1 search call (50 videos)
-        </span>
-      </div>
+    <!-- ===================================================================== -->
+    <!-- VIEW A: SEARCH & DISCOVERY WORKSPACE                                  -->
+    <!-- ===================================================================== -->
+    <div id="workspace-search" class="space-y-6">
 
-      <div class="search-grid">
-        <!-- Keyword Input -->
-        <div class="col-6">
-          <label class="field-label" for="keyword-input">
-            <span>Niche / Topic Keyword</span>
-            <span style="color:var(--text-muted); font-weight:400;">Supports quotes &amp; OR operators</span>
-          </label>
-          <input type="text" id="keyword-input" value="AI workflows" placeholder='e.g. "AI workflows", dividend investing, SaaS growth' />
-          <div class="chips-row">
-            <span class="chip" onclick="setKeyword('AI workflows')">AI workflows</span>
-            <span class="chip" onclick="setKeyword('dividend investing')">dividend investing</span>
-            <span class="chip" onclick="setKeyword('SaaS growth')">SaaS growth</span>
-            <span class="chip" onclick="setKeyword('personal finance')">personal finance</span>
-            <span class="chip" onclick="setKeyword('longevity protocol')">longevity protocol</span>
-            <span class="chip" onclick="setKeyword('B2B marketing')">B2B marketing</span>
-          </div>
+      <!-- Search & Qualification Controls Card -->
+      <section class="rounded-2xl bg-[#111827] border border-[#1e293b] p-5 shadow-xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+            Search &amp; Qualification Filters
+          </h2>
+          <span id="quota-cost-badge" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+            Est. Cost: 1 search call (50 videos)
+          </span>
         </div>
 
-        <!-- Timeframe Selector -->
-        <div class="col-6">
-          <div class="field-label">
-            <span>Published Timeframe</span>
-            <span id="rfc-preview" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--text-muted);">Last 7 Days</span>
-          </div>
-          <div class="seg-group" id="timeframe-group">
-            <button type="button" class="seg-btn" data-days="1" onclick="selectTimeframe(1, this)">Last 24 Hours</button>
-            <button type="button" class="seg-btn" data-days="3" onclick="selectTimeframe(3, this)">Last 3 Days</button>
-            <button type="button" class="seg-btn active" data-days="7" onclick="selectTimeframe(7, this)">Last 7 Days</button>
-            <button type="button" class="seg-btn" data-days="14" onclick="selectTimeframe(14, this)">Last 14 Days</button>
-            <button type="button" class="seg-btn" data-days="30" onclick="selectTimeframe(30, this)">Last 30 Days</button>
-          </div>
-          <div style="margin-top: 10px;">
-            <div class="field-label">
-              <span>Pages to Fetch (50 videos/page)</span>
-              <span style="color:var(--text-muted); font-weight:400;">1 page = 1 search quota call</span>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Keyword Input + High-Intent Presets -->
+          <div class="lg:col-span-6 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="keyword-input" class="text-xs font-semibold text-slate-300">Niche / Sub-Topic Keyword</label>
+              <span class="text-[11px] text-slate-400">Supports <code class="font-mono text-emerald-400">|</code> OR operators</span>
             </div>
-            <div class="seg-group" id="pages-group">
-              <button type="button" class="seg-btn active" data-pages="1" onclick="selectPages(1, this)">1 Page (50 vids • 1 call)</button>
-              <button type="button" class="seg-btn" data-pages="2" onclick="selectPages(2, this)">2 Pages (100 vids • 2 calls)</button>
-              <button type="button" class="seg-btn" data-pages="3" onclick="selectPages(3, this)">3 Pages (150 vids • 3 calls)</button>
+            <input
+              id="keyword-input"
+              type="text"
+              value="nervous system regulation"
+              placeholder='e.g. "nervous system regulation", AI agents, burnout | overthinking'
+              onkeydown="if(event.key==='Enter') runLeadSearch()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0f19] border border-[#1e293b] focus:border-indigo-500 focus:outline-none text-sm text-white"
+            />
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" onclick="applyPresetKeyword('nervous system regulation')" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#0b0f19] hover:bg-indigo-500/20 text-slate-300 hover:text-indigo-300 border border-[#1e293b] transition">nervous system regulation</button>
+              <button type="button" onclick="applyPresetKeyword('burnout recovery')" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#0b0f19] hover:bg-indigo-500/20 text-slate-300 hover:text-indigo-300 border border-[#1e293b] transition">burnout recovery</button>
+              <button type="button" onclick="applyPresetKeyword('adult ADHD')" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#0b0f19] hover:bg-indigo-500/20 text-slate-300 hover:text-indigo-300 border border-[#1e293b] transition">adult ADHD</button>
+              <button type="button" onclick="applyPresetKeyword('AI agents')" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#0b0f19] hover:bg-indigo-500/20 text-slate-300 hover:text-indigo-300 border border-[#1e293b] transition">AI agents</button>
+              <button type="button" onclick="applyPresetKeyword('n8n workflow')" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#0b0f19] hover:bg-indigo-500/20 text-slate-300 hover:text-indigo-300 border border-[#1e293b] transition">n8n workflow</button>
+              <button type="button" onclick="applyPresetKeyword('dividend portfolio')" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#0b0f19] hover:bg-indigo-500/20 text-slate-300 hover:text-indigo-300 border border-[#1e293b] transition">dividend portfolio</button>
+              <button type="button" onclick="applyPresetKeyword('zone 2 cardio')" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#0b0f19] hover:bg-indigo-500/20 text-slate-300 hover:text-indigo-300 border border-[#1e293b] transition">zone 2 cardio</button>
+              <button type="button" onclick="applyPresetKeyword('B2B sales')" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#0b0f19] hover:bg-indigo-500/20 text-slate-300 hover:text-indigo-300 border border-[#1e293b] transition">B2B sales</button>
             </div>
           </div>
-        </div>
 
-        <!-- Subscriber Range Filter -->
-        <div class="col-4">
-          <div class="field-label">
-            <span>Subscriber Range</span>
-            <span style="color:var(--text-muted); font-weight:400;">0 = no limit</span>
-          </div>
-          <div class="sub-inputs">
+          <!-- Timeframe & Pages Selectors -->
+          <div class="lg:col-span-6 space-y-3">
             <div>
-              <input type="number" id="min-subs" value="10000" min="0" step="1000" placeholder="Min Subs" title="Minimum Subscribers" />
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Published Timeframe</label>
+              <div id="timeframe-group" class="grid grid-cols-5 gap-1.5">
+                <button type="button" data-days="1" onclick="selectTimeframe(1, this)" class="tf-btn py-2 px-2 rounded-xl text-xs font-semibold bg-[#0b0f19] border border-[#1e293b] text-slate-300 hover:border-slate-600 transition">24 Hours</button>
+                <button type="button" data-days="3" onclick="selectTimeframe(3, this)" class="tf-btn py-2 px-2 rounded-xl text-xs font-semibold bg-[#0b0f19] border border-[#1e293b] text-slate-300 hover:border-slate-600 transition">3 Days</button>
+                <button type="button" data-days="7" onclick="selectTimeframe(7, this)" class="tf-btn active py-2 px-2 rounded-xl text-xs font-semibold bg-indigo-600/20 border border-indigo-500 text-indigo-300 transition">7 Days</button>
+                <button type="button" data-days="14" onclick="selectTimeframe(14, this)" class="tf-btn py-2 px-2 rounded-xl text-xs font-semibold bg-[#0b0f19] border border-[#1e293b] text-slate-300 hover:border-slate-600 transition">14 Days</button>
+                <button type="button" data-days="30" onclick="selectTimeframe(30, this)" class="tf-btn py-2 px-2 rounded-xl text-xs font-semibold bg-[#0b0f19] border border-[#1e293b] text-slate-300 hover:border-slate-600 transition">30 Days</button>
+              </div>
             </div>
+
             <div>
-              <input type="number" id="max-subs" value="250000" min="0" step="5000" placeholder="Max Subs" title="Maximum Subscribers" />
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-semibold text-slate-300">Pages to Fetch (Multi-Page Depth)</label>
+                <span class="text-[11px] text-slate-400">Uses <code class="font-mono">nextPageToken</code></span>
+              </div>
+              <div id="pages-group" class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-pages="1" onclick="selectPages(1, this)" class="pg-btn active py-2 px-2.5 rounded-xl text-xs font-semibold bg-indigo-600/20 border border-indigo-500 text-indigo-300 transition">1 Page (50 vids)</button>
+                <button type="button" data-pages="2" onclick="selectPages(2, this)" class="pg-btn py-2 px-2.5 rounded-xl text-xs font-semibold bg-[#0b0f19] border border-[#1e293b] text-slate-300 hover:border-slate-600 transition">2 Pages (100 vids)</button>
+                <button type="button" data-pages="3" onclick="selectPages(3, this)" class="pg-btn py-2 px-2.5 rounded-xl text-xs font-semibold bg-[#0b0f19] border border-[#1e293b] text-slate-300 hover:border-slate-600 transition">3 Pages (150 vids)</button>
+              </div>
             </div>
           </div>
-          <div class="chips-row">
-            <span class="chip" onclick="setSubPreset(10000, 250000)">Sweet Spot 10k–250k</span>
-            <span class="chip" onclick="setSubPreset(2000, 25000)">Rising 2k–25k</span>
-            <span class="chip" onclick="setSubPreset(0, 0)">All Sizes</span>
-          </div>
-        </div>
 
-        <!-- Video Duration / Format Filter -->
-        <div class="col-4">
-          <div class="field-label">
-            <span>Video Format / Duration</span>
-            <span style="color:var(--text-muted); font-weight:400;">ISO 8601 duration filter</span>
-          </div>
-          <div class="seg-group" id="duration-group">
-            <button type="button" class="seg-btn active" data-dur="no-shorts" onclick="selectDuration('no-shorts', this)">Exclude Shorts (&ge;90s)</button>
-            <button type="button" class="seg-btn" data-dur="long-only" onclick="selectDuration('long-only', this)">Long-form (&gt;3m)</button>
-            <button type="button" class="seg-btn" data-dur="all" onclick="selectDuration('all', this)">All Videos</button>
-          </div>
-          <p style="font-size:0.71rem; color:var(--text-muted); margin-top:7px;">
-            Filters out vertical Shorts so your list focuses on deep-dive educational creators.
-          </p>
-        </div>
-
-        <!-- Deduplication & Run Action -->
-        <div class="col-4" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-          <label class="toggle-row" for="dedupe-toggle">
-            <div>
-              <div style="font-size:0.8rem; font-weight:700;">Deduplicate by Channel</div>
-              <div style="font-size:0.71rem; color:var(--text-muted);">Keep latest upload per YouTuber</div>
+          <!-- Subscriber Range -->
+          <div class="lg:col-span-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-300">Subscriber Range</label>
+              <span class="text-[11px] text-slate-400">0 = no limit</span>
             </div>
-            <input type="checkbox" id="dedupe-toggle" checked />
-          </label>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <input id="min-subs" type="number" value="5000" min="0" step="1000" placeholder="Min Subs" class="w-full px-3 py-2 rounded-xl bg-[#0b0f19] border border-[#1e293b] text-xs font-mono text-white focus:border-indigo-500 focus:outline-none" />
+              </div>
+              <div>
+                <input id="max-subs" type="number" value="500000" min="0" step="5000" placeholder="Max Subs" class="w-full px-3 py-2 rounded-xl bg-[#0b0f19] border border-[#1e293b] text-xs font-mono text-white focus:border-indigo-500 focus:outline-none" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setSubs(5000, 500000)" class="px-2 py-0.5 rounded-md text-[11px] bg-[#0b0f19] border border-[#1e293b] text-slate-400 hover:text-white">5k–500k</button>
+              <button type="button" onclick="setSubs(10000, 250000)" class="px-2 py-0.5 rounded-md text-[11px] bg-[#0b0f19] border border-[#1e293b] text-slate-400 hover:text-white">10k–250k</button>
+              <button type="button" onclick="setSubs(0, 0)" class="px-2 py-0.5 rounded-md text-[11px] bg-[#0b0f19] border border-[#1e293b] text-slate-400 hover:text-white">Any Size</button>
+            </div>
+          </div>
 
-          <button id="run-search-btn" class="btn btn-primary" style="width:100%; padding:12px 16px; font-size:0.9rem;" onclick="runLeadSearch()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            Find Qualified YouTubers
-          </button>
+          <!-- Qualification Toggles -->
+          <div class="lg:col-span-5 space-y-2">
+            <label class="block text-xs font-semibold text-slate-300">Qualification Rules</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0f19] border border-[#1e293b] cursor-pointer select-none">
+                <span class="text-xs font-medium text-slate-200">No Shorts (&lt;90s)</span>
+                <input id="exclude-shorts-toggle" type="checkbox" checked class="accent-indigo-500 w-4 h-4 rounded" />
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0f19] border border-[#1e293b] cursor-pointer select-none">
+                <span class="text-xs font-medium text-slate-200">Dedupe Channel</span>
+                <input id="dedupe-channel-toggle" type="checkbox" checked class="accent-indigo-500 w-4 h-4 rounded" />
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0f19] border border-[#1e293b] cursor-pointer select-none">
+                <span class="text-xs font-medium text-slate-200">Hide Newsletters</span>
+                <input id="hide-nl-toggle" type="checkbox" class="accent-emerald-500 w-4 h-4 rounded" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Run Search Button -->
+          <div class="lg:col-span-3 flex items-end">
+            <button
+              id="run-search-btn"
+              onclick="runLeadSearch()"
+              class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              Find Qualified Leads
+            </button>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 3. STATS BAR -->
-    <section id="stats-bar" class="stats-bar hidden">
-      <div class="stat-card">
-        <div class="stat-label">QUALIFIED CREATORS</div>
-        <div class="stat-val" id="stat-total" style="color:var(--text-primary);">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">PRIME TARGETS (NO NEWSLETTER)</div>
-        <div class="stat-val" id="stat-prime" style="color:var(--emerald);">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">EMAILS EXTRACTED IN BIO/DESC</div>
-        <div class="stat-val" id="stat-emails" style="color:#a5b4fc;">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">CAPTCHA / ABOUT UNLOCK NEEDED</div>
-        <div class="stat-val" id="stat-captcha" style="color:var(--amber);">0</div>
-      </div>
-    </section>
+      <!-- Results Toolbar (Visible once results exist) -->
+      <section id="search-toolbar" class="hidden rounded-2xl bg-[#111827] border border-[#1e293b] p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Quick Filter Pills -->
+          <div id="quick-filter-pills" class="flex flex-wrap gap-1.5">
+            <button onclick="setResultFilter('all', this)" class="rf-pill active px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-950 transition">
+              All Qualified (<span id="count-all">0</span>)
+            </button>
+            <button onclick="setResultFilter('prime', this)" class="rf-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0b0f19] text-slate-300 border border-[#1e293b] hover:border-slate-600 transition">
+              Prime Targets (<span id="count-prime">0</span>)
+            </button>
+            <button onclick="setResultFilter('has-email', this)" class="rf-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0b0f19] text-slate-300 border border-[#1e293b] hover:border-slate-600 transition">
+              Has Public Email (<span id="count-email">0</span>)
+            </button>
+            <button onclick="setResultFilter('captcha', this)" class="rf-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0b0f19] text-slate-300 border border-[#1e293b] hover:border-slate-600 transition">
+              CAPTCHA Unlock (/about) (<span id="count-captcha">0</span>)
+            </button>
+            <button onclick="setResultFilter('unsaved', this)" class="rf-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0b0f19] text-slate-300 border border-[#1e293b] hover:border-slate-600 transition">
+              Not Yet Saved (<span id="count-unsaved">0</span>)
+            </button>
+          </div>
 
-    <!-- 4. POST-SEARCH TOOLBAR (FILTER, SORT, VIEW, CSV EXPORT) -->
-    <section id="results-toolbar" class="toolbar hidden">
-      <div class="filter-pills" id="status-filter-pills">
-        <button class="filter-pill active" data-filter="all" onclick="setStatusFilter('all', this)">All Qualified</button>
-        <button class="filter-pill" data-filter="has-email" onclick="setStatusFilter('has-email', this)">Has Email Ready</button>
-        <button class="filter-pill" data-filter="prime" onclick="setStatusFilter('prime', this)">Prime Targets (No Newsletter)</button>
-        <button class="filter-pill" data-filter="hide-nl" onclick="setStatusFilter('hide-nl', this)">Hide Existing Newsletters</button>
-      </div>
+          <!-- Bulk Save & View Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              onclick="saveAllFilteredLeads()"
+              class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-sm transition flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Save All Filtered
+            </button>
 
-      <div class="toolbar-right">
-        <input type="text" id="local-filter-input" placeholder="Search channel or video..." style="width:190px; padding:7px 11px; font-size:0.78rem;" oninput="renderResults()" />
+            <select id="sort-results-select" onchange="renderSearchResults()" class="px-3 py-2 rounded-xl bg-[#0b0f19] border border-[#1e293b] text-xs font-semibold text-slate-200 focus:outline-none">
+              <option value="fit">Sort: Best Fit</option>
+              <option value="subs">Sort: Subscribers</option>
+              <option value="views">Sort: Video Views</option>
+              <option value="recent">Sort: Most Recent</option>
+            </select>
 
-        <select id="sort-select" style="width:auto; padding:7px 10px; font-size:0.78rem;" onchange="renderResults()">
-          <option value="score">Sort: Highest Fit Score</option>
-          <option value="subs">Sort: Most Subscribers</option>
-          <option value="views">Sort: Highest Video Views</option>
-          <option value="recent">Sort: Most Recent Upload</option>
-        </select>
-
-        <div class="seg-group" style="gap:4px;">
-          <button class="seg-btn active" id="view-cards-btn" style="padding:6px 10px;" onclick="setViewMode('cards')">Cards</button>
-          <button class="seg-btn" id="view-table-btn" style="padding:6px 10px;" onclick="setViewMode('table')">Table</button>
+            <div class="inline-flex p-0.5 rounded-xl bg-[#0b0f19] border border-[#1e293b]">
+              <button id="view-cards-btn" onclick="setSearchViewMode('cards')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white">Cards</button>
+              <button id="view-table-btn" onclick="setSearchViewMode('table')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Table</button>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <button class="btn btn-secondary btn-sm" onclick="exportCSV(false)" title="Download all currently filtered rows as CSV">
-          Export Filtered CSV
-        </button>
-        <button class="btn btn-primary btn-sm" onclick="exportCSV(true)" title="Download only leads where an email address was extracted">
-          Export Email-Ready CSV
-        </button>
+      <!-- Loading State -->
+      <div id="loading-panel" class="hidden rounded-2xl bg-[#111827] border border-[#1e293b] p-12 text-center space-y-3">
+        <div class="w-9 h-9 border-4 border-slate-700 border-t-indigo-500 rounded-full animate-spin mx-auto"></div>
+        <p id="loading-status" class="text-sm font-bold text-white">Searching YouTube Data API v3...</p>
+        <p class="text-xs text-slate-400">Checking video durations, scanning creator bios, and detecting existing newsletters</p>
       </div>
-    </section>
 
-    <!-- 5. LOADING / EMPTY / RESULTS CONTAINER -->
-    <div id="loading-state" class="state-box hidden">
-      <div class="spinner"></div>
-      <div id="loading-msg" style="font-weight:700; font-size:0.95rem;">Querying YouTube Data API v3...</div>
-      <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:4px;">Fetching recent videos, parsing ISO durations, scanning bios &amp; outbound newsletter links</div>
+      <!-- Empty / Initial State -->
+      <div id="empty-panel" class="rounded-2xl bg-[#111827] border border-dashed border-[#1e293b] p-12 text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center mx-auto mb-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-white">Search a Niche &amp; Curate Your Saved Lead List</h3>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto">
+          Run searches across multiple keywords, click <strong class="text-emerald-400">+ Save Lead</strong> on strong prospects as you go, and open your <strong class="text-white">Saved List</strong> tab when you're ready to unlock <code class="font-mono text-amber-300">/about</code> emails and export a single batch CSV.
+        </p>
+      </div>
+
+      <!-- Search Results: Cards Grid -->
+      <div id="results-cards-grid" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+      <!-- Search Results: Compact Table -->
+      <div id="results-table-wrap" class="hidden rounded-2xl bg-[#111827] border border-[#1e293b] overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-900/90 border-b border-[#1e293b] text-slate-400 uppercase tracking-wider text-[11px]">
+              <th class="py-3 px-4">Save</th>
+              <th class="py-3 px-4">Creator</th>
+              <th class="py-3 px-4">Subs</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4">Latest Video</th>
+              <th class="py-3 px-4">Contact / Links</th>
+              <th class="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="results-table-body" class="divide-y divide-[#1e293b]"></tbody>
+        </table>
+      </div>
     </div>
 
-    <div id="empty-state" class="state-box">
-      <div style="font-size:1.8rem; margin-bottom:8px;">📡</div>
-      <div style="font-weight:700; font-size:1rem;">Ready to Prospect YouTube Creators</div>
-      <p style="font-size:0.83rem; color:var(--text-secondary); max-width:520px; margin:6px auto 0;">
-        Enter your free YouTube Data API v3 key above, pick a niche keyword and timeframe, and click <strong>Find Qualified YouTubers</strong> to surface channels without a newsletter.
-      </p>
-    </div>
+    <!-- ===================================================================== -->
+    <!-- VIEW B: PERSISTENT SAVED LEADS WORKSPACE                              -->
+    <!-- ===================================================================== -->
+    <div id="workspace-saved" class="hidden space-y-5">
+      <!-- Saved Header & Batch Export Bar -->
+      <section class="rounded-2xl bg-[#111827] border border-[#1e293b] p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-extrabold text-white">Saved Outreach Lead List</h2>
+              <span id="saved-header-pill" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                0 Creators Saved
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              Persists automatically across searches and browser reloads. Click <strong class="text-amber-300">/about</strong> on any creator to reveal their CAPTCHA email and paste it directly into the inline Email field below.
+            </p>
+          </div>
 
-    <div id="cards-container" class="leads-grid hidden"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              onclick="exportSavedCSV(true)"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 font-semibold text-xs transition flex items-center gap-1.5"
+            >
+              Export Saved with Emails Only
+            </button>
+            <button
+              onclick="exportSavedCSV(false)"
+              class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Export Saved List to CSV
+            </button>
+          </div>
+        </div>
 
-    <div id="table-container" class="table-wrap hidden">
-      <table>
-        <thead>
-          <tr>
-            <th>Channel</th>
-            <th>Subs</th>
-            <th>Status &amp; Fit</th>
-            <th>Latest Video</th>
-            <th>Extracted Email(s)</th>
-            <th>Links / Stack</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="table-body"></tbody>
-      </table>
+        <!-- Filter & Clear Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#1e293b]">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+            <input
+              id="saved-search-input"
+              type="text"
+              placeholder="Filter saved leads by channel, keyword, email, or status..."
+              oninput="renderSavedWorkspace()"
+              class="w-full sm:w-80 px-3 py-1.5 rounded-xl bg-[#0b0f19] border border-[#1e293b] text-xs text-white focus:border-indigo-500 focus:outline-none"
+            />
+            <select id="saved-status-filter" onchange="renderSavedWorkspace()" class="px-3 py-1.5 rounded-xl bg-[#0b0f19] border border-[#1e293b] text-xs text-slate-200 focus:outline-none">
+              <option value="all">All Statuses</option>
+              <option value="Ready">Ready</option>
+              <option value="Unlocked Email">Unlocked Email</option>
+              <option value="Pitched">Pitched</option>
+              <option value="Follow-up">Follow-up</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="switchWorkspace('search')" class="px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-semibold transition">
+              + Search More Niches
+            </button>
+            <button
+              id="clear-saved-btn"
+              onclick="handleClearSavedClick()"
+              class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold transition"
+            >
+              Clear Saved List
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty Saved State -->
+      <div id="saved-empty-panel" class="rounded-2xl bg-[#111827] border border-dashed border-[#1e293b] p-12 text-center space-y-3">
+        <p class="text-base font-bold text-white">Your Saved Lead List is Empty</p>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+          Go back to <strong>Search Results</strong> and click <strong class="text-emerald-400">+ Save Lead</strong> on individual creators or <strong class="text-emerald-400">+ Save All Filtered</strong> to build your batch export list.
+        </p>
+        <button onclick="switchWorkspace('search')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+          Go to Search Results
+        </button>
+      </div>
+
+      <!-- Saved Leads Table -->
+      <div id="saved-table-wrap" class="hidden rounded-2xl bg-[#111827] border border-[#1e293b] overflow-x-auto shadow-xl">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-900/95 border-b border-[#1e293b] text-slate-400 uppercase tracking-wider text-[11px]">
+              <th class="py-3.5 px-4">Creator &amp; Source Keyword</th>
+              <th class="py-3.5 px-3">Subs</th>
+              <th class="py-3.5 px-4">Latest Video &amp; Links</th>
+              <th class="py-3.5 px-4 min-w-[230px]">Email / Contact (Editable)</th>
+              <th class="py-3.5 px-4 min-w-[200px]">Status &amp; Notes</th>
+              <th class="py-3.5 px-4 text-right">Outreach</th>
+            </tr>
+          </thead>
+          <tbody id="saved-table-body" class="divide-y divide-[#1e293b]"></tbody>
+        </table>
+      </div>
     </div>
 
   </main>
 
-  <!-- 6. COLD PITCH TEMPLATE MODAL -->
-  <div id="pitch-modal" class="modal-backdrop" onclick="if(event.target===this) closePitchModal()">
-    <div class="modal">
-      <div class="panel-header">
-        <div class="panel-title">✉️ Customizable Cold Email Pitch Template</div>
-        <button class="btn btn-ghost btn-sm" onclick="closePitchModal()">✕ Close</button>
+  <!-- Cold Pitch Template Customizer Modal -->
+  <div id="pitch-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closePitchModal()">
+    <div class="w-full max-w-2xl rounded-2xl bg-[#111827] border border-[#1e293b] p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Customizable Cold Email Pitch Template</h3>
+        <button onclick="closePitchModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
       </div>
-      <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:12px;">
-        Available dynamic placeholders:
-        <code style="font-family:var(--font-mono); color:var(--emerald);">{{first_name}}</code>,
-        <code style="font-family:var(--font-mono); color:var(--emerald);">{{channel_name}}</code>,
-        <code style="font-family:var(--font-mono); color:var(--emerald);">{{video_title}}</code>,
-        <code style="font-family:var(--font-mono); color:var(--emerald);">{{video_url}}</code>
+
+      <p class="text-xs text-slate-400">
+        Dynamic variables:
+        <code class="font-mono text-emerald-400">{firstName}</code>,
+        <code class="font-mono text-emerald-400">{channelName}</code>,
+        <code class="font-mono text-emerald-400">{videoTitle}</code>,
+        <code class="font-mono text-emerald-400">{niche}</code>
       </p>
 
-      <div style="margin-bottom:10px;">
-        <label class="field-label" for="pitch-subject-input">Subject Line Template</label>
-        <input type="text" id="pitch-subject-input" />
+      <div class="space-y-1.5">
+        <label class="block text-xs font-semibold text-slate-300">Subject Line</label>
+        <input id="pitch-subject-input" type="text" class="w-full px-3.5 py-2 rounded-xl bg-[#0b0f19] border border-[#1e293b] text-xs text-white focus:border-indigo-500 focus:outline-none" />
       </div>
 
-      <div style="margin-bottom:14px;">
-        <label class="field-label" for="pitch-body-input">Email Body Template</label>
-        <textarea id="pitch-body-input" rows="11" style="line-height:1.55;"></textarea>
+      <div class="space-y-1.5">
+        <label class="block text-xs font-semibold text-slate-300">Email Body</label>
+        <textarea id="pitch-body-input" rows="11" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0f19] border border-[#1e293b] text-xs text-white leading-relaxed focus:border-indigo-500 focus:outline-none"></textarea>
       </div>
 
-      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-ghost btn-sm" onclick="resetPitchTemplate()">Reset to Default Pitch</button>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-secondary btn-sm" onclick="closePitchModal()">Cancel</button>
-          <button class="btn btn-primary btn-sm" onclick="savePitchTemplate()">Save Template</button>
+      <div class="flex items-center justify-between pt-2">
+        <button onclick="resetPitchTemplate()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+          Reset Default
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closePitchModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+            Cancel
+          </button>
+          <button onclick="savePitchTemplate()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+            Save Template
+          </button>
         </div>
       </div>
     </div>
@@ -1037,21 +535,20 @@
 
   <script>
     // =========================================================================
-    // CONSTANTS & LOCALSTORAGE KEYS
+    // STORAGE KEYS & DEFAULT PITCH
     // =========================================================================
-    const STORAGE_KEYS = {
-      API_KEY: "tubepulse_yt_api_key_v1",
-      QUOTA: "tubepulse_quota_tracker_v1",
-      LEADS: "tubepulse_last_leads_v1",
-      LAST_META: "tubepulse_last_meta_v1",
-      PITCH_SUBJECT: "tubepulse_pitch_subject_v1",
-      PITCH_BODY: "tubepulse_pitch_body_v1"
+    const KEYS = {
+      API_KEY: 'tubepulse_api_key',
+      SAVED_LEADS: 'tubepulse_saved_leads',
+      QUOTA: 'tubepulse_daily_quota',
+      PITCH_SUBJ: 'tubepulse_pitch_subj',
+      PITCH_BODY: 'tubepulse_pitch_body'
     };
 
-    const DEFAULT_PITCH_SUBJECT = "Quick idea for {{channel_name}}";
-    const DEFAULT_PITCH_BODY = `Hi {{first_name}},
+    const DEFAULT_PITCH_SUBJ = 'Quick idea for {channelName}';
+    const DEFAULT_PITCH_BODY = `Hi {firstName},
 
-Loved your recent video, "{{video_title}}"—especially how clearly you broke down the key takeaways for your audience.
+Loved your recent video on {niche}, "{videoTitle}"—especially how clearly you broke down the core takeaways for your audience.
 
 You already have hours of deep insights locked inside your YouTube videos, while most viewers never get an easy way to read, search, or revisit them. I help creators turn their existing videos and new uploads into a weekly newsletter that builds an owned audience and creates a secondary sponsorship and product channel—without adding extra writing to your plate.
 
@@ -1060,261 +557,397 @@ I actually mocked up a sample newsletter issue from your latest video so you can
 Best,
 Ebube`;
 
-    // Regex & Domain Matchers
     const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
     const URL_REGEX = /https?:\/\/[^\s)\]<>"']+/g;
-    const IGNORED_EMAIL_EXT = /\.(png|jpg|jpeg|gif|webp|svg|mp4|mov|pdf|css|js)$/i;
+    const IGNORED_EXT = /\.(png|jpg|jpeg|gif|webp|svg|mp4|mov|pdf|css|js)$/i;
 
-    const NEWSLETTER_DOMAINS = [
-      "substack.com", "beehiiv.com", "convertkit.com", "ck.page",
-      "kit.com", "mailchi.mp", "buttondown.email", "ghost.org", "revue.co"
-    ];
-    const BIO_LINK_DOMAINS = [
-      "linktr.ee", "beacons.ai", "stan.store", "bio.link",
-      "bento.me", "solo.to", "taplink.cc", "campsite.bio", "hoo.be", "lnk.bio"
-    ];
-    const SOCIAL_DOMAINS = [
-      "twitter.com", "x.com", "instagram.com", "linkedin.com",
-      "tiktok.com", "facebook.com", "discord.gg", "discord.com", "threads.net"
-    ];
+    const NEWSLETTER_DOMAINS = ['substack.com', 'beehiiv.com', 'convertkit.com', 'ck.page', 'kit.com', 'mailchi.mp', 'buttondown.email', 'ghost.org'];
+    const BIO_DOMAINS = ['linktr.ee', 'beacons.ai', 'stan.store', 'bio.link', 'bento.me', 'solo.to', 'taplink.cc', 'campsite.bio', 'hoo.be', 'lnk.bio'];
+    const SOCIAL_DOMAINS = ['twitter.com', 'x.com', 'instagram.com', 'linkedin.com', 'tiktok.com', 'facebook.com', 'discord.gg', 'discord.com', 'threads.net'];
 
     // =========================================================================
-    // APPLICATION STATE
+    // APP STATE
     // =========================================================================
     let state = {
+      workspace: 'search',
       days: 7,
       pages: 1,
-      durationFilter: "no-shorts",
-      statusFilter: "all",
-      viewMode: "cards",
-      leads: []
+      resultFilter: 'all',
+      searchViewMode: 'cards',
+      currentKeyword: 'nervous system regulation',
+      searchResults: [],
+      savedLeads: [],
+      clearConfirmArmed: false,
+      clearConfirmTimer: null
     };
 
     // =========================================================================
-    // INITIALIZATION
+    // INIT
     // =========================================================================
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener('DOMContentLoaded', () => {
       initApiKeyUI();
-      updateQuotaDisplay();
-      loadPitchTemplateInputs();
-      restoreSavedSession();
+      loadSavedLeadsFromStorage();
+      updateQuotaUI();
+      loadPitchInputs();
     });
 
-    function showToast(msg) {
-      const wrap = document.getElementById("toast-wrap");
-      const el = document.createElement("div");
-      el.className = "toast";
+    function showToast(msg, variant = 'emerald') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const borderCol = variant === 'amber' ? 'border-amber-500' : variant === 'rose' ? 'border-rose-500' : 'border-emerald-500';
+      el.className = `animate-toast pointer-events-auto px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-2xl border ${borderCol} flex items-center gap-2`;
       el.textContent = msg;
-      wrap.appendChild(el);
+      container.appendChild(el);
       setTimeout(() => {
-        el.style.opacity = "0";
-        el.style.transition = "opacity 0.2s";
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s';
         setTimeout(() => el.remove(), 220);
-      }, 2500);
+      }, 2400);
     }
 
-    function copyToClipboard(text, successMsg = "Copied to clipboard!") {
-      const ta = document.createElement("textarea");
+    function copyText(text, toastMsg = 'Copied to clipboard!') {
+      const ta = document.createElement('textarea');
       ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
       try {
-        document.execCommand("copy");
-        showToast(successMsg);
-      } catch (err) {
-        showToast("Copy failed—please copy manually.");
+        document.execCommand('copy');
+        showToast(toastMsg);
+      } catch (e) {
+        showToast('Copy failed—please copy manually.', 'rose');
       }
       document.body.removeChild(ta);
     }
 
     // =========================================================================
-    // API KEY & QUOTA MANAGEMENT
+    // WORKSPACE SWITCHER
+    // =========================================================================
+    function switchWorkspace(mode) {
+      state.workspace = mode;
+      const searchSec = document.getElementById('workspace-search');
+      const savedSec = document.getElementById('workspace-saved');
+      const searchBtn = document.getElementById('nav-search-btn');
+      const savedBtn = document.getElementById('nav-saved-btn');
+
+      if (mode === 'search') {
+        searchSec.classList.remove('hidden');
+        savedSec.classList.add('hidden');
+        searchBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1.5';
+        savedBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5';
+        renderSearchResults();
+      } else {
+        searchSec.classList.add('hidden');
+        savedSec.classList.remove('hidden');
+        savedBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-sm transition flex items-center gap-1.5';
+        searchBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5';
+        renderSavedWorkspace();
+      }
+    }
+
+    // =========================================================================
+    // API KEY & DAILY QUOTA TRACKER
     // =========================================================================
     function getApiKey() {
-      return (localStorage.getItem(STORAGE_KEYS.API_KEY) || "").trim();
+      return (localStorage.getItem(KEYS.API_KEY) || '').trim();
     }
 
     function initApiKeyUI() {
       const saved = getApiKey();
-      const input = document.getElementById("api-key-input");
-      const drawer = document.getElementById("api-drawer");
-      const heading = document.getElementById("api-drawer-heading");
-      const icon = document.getElementById("api-status-icon");
-      const hideBtn = document.getElementById("hide-api-btn");
+      const inp = document.getElementById('api-key-input');
+      const drawer = document.getElementById('api-drawer');
+      const dot = document.getElementById('api-status-dot');
+      const heading = document.getElementById('api-heading');
+      const closeBtn = document.getElementById('close-api-btn');
 
       if (saved) {
-        input.value = saved;
-        drawer.classList.add("configured");
-        heading.textContent = "YouTube Data API v3 Key Connected";
-        icon.textContent = "✅";
-        hideBtn.classList.remove("hidden");
-        drawer.classList.add("hidden");
+        inp.value = saved;
+        drawer.classList.remove('border-amber-500/35');
+        drawer.classList.add('border-[#1e293b]', 'hidden');
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        heading.textContent = 'YouTube Data API v3 Key Connected';
+        closeBtn.classList.remove('hidden');
       } else {
-        drawer.classList.remove("configured", "hidden");
-        heading.textContent = "Step 1: Connect Your Free YouTube Data API v3 Key";
-        icon.textContent = "🔑";
-        hideBtn.classList.add("hidden");
+        drawer.classList.remove('hidden', 'border-[#1e293b]');
+        drawer.classList.add('border-amber-500/35');
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        heading.textContent = 'Step 1: Connect Your Free YouTube Data API v3 Key';
+        closeBtn.classList.add('hidden');
       }
     }
 
     function saveApiKey() {
-      const val = document.getElementById("api-key-input").value.trim();
+      const val = document.getElementById('api-key-input').value.trim();
       if (!val) {
-        showToast("Please paste a valid API key first.");
+        showToast('Please paste an API key first.', 'amber');
         return;
       }
-      localStorage.setItem(STORAGE_KEYS.API_KEY, val);
+      localStorage.setItem(KEYS.API_KEY, val);
       initApiKeyUI();
-      showToast("API key saved locally in your browser!");
+      showToast('YouTube API key saved locally!');
     }
 
     function clearApiKey() {
-      localStorage.removeItem(STORAGE_KEYS.API_KEY);
-      document.getElementById("api-key-input").value = "";
+      localStorage.removeItem(KEYS.API_KEY);
+      document.getElementById('api-key-input').value = '';
       initApiKeyUI();
-      showToast("API key removed from localStorage.");
+      showToast('API key removed.', 'amber');
     }
 
     function toggleApiDrawer() {
-      document.getElementById("api-drawer").classList.toggle("hidden");
+      document.getElementById('api-drawer').classList.toggle('hidden');
     }
 
     function toggleSetupGuide() {
-      document.getElementById("setup-guide").classList.toggle("hidden");
+      document.getElementById('setup-guide').classList.toggle('hidden');
     }
 
     function toggleKeyVisibility() {
-      const inp = document.getElementById("api-key-input");
-      const btn = document.getElementById("toggle-vis-btn");
-      if (inp.type === "password") {
-        inp.type = "text";
-        btn.textContent = "Hide";
+      const inp = document.getElementById('api-key-input');
+      const btn = document.getElementById('toggle-vis-btn');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'Hide';
       } else {
-        inp.type = "password";
-        btn.textContent = "Show";
+        inp.type = 'password';
+        btn.textContent = 'Show';
       }
     }
 
-    // Daily Quota Tracker (resets automatically on new UTC date)
-    function getTodayQuota() {
+    function getQuotaState() {
       const today = new Date().toISOString().slice(0, 10);
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUOTA) || "{}");
-        if (raw.date === today) {
-          return { date: today, searchCalls: raw.searchCalls || 0, detailUnits: raw.detailUnits || 0 };
-        }
+        const parsed = JSON.parse(localStorage.getItem(KEYS.QUOTA) || '{}');
+        if (parsed.date === today) return { date: today, calls: parsed.calls || 0 };
       } catch (e) {}
-      return { date: today, searchCalls: 0, detailUnits: 0 };
+      return { date: today, calls: 0 };
     }
 
-    function incrementQuota(searchCallsDelta, detailUnitsDelta) {
-      const q = getTodayQuota();
-      q.searchCalls += searchCallsDelta;
-      q.detailUnits += detailUnitsDelta;
-      localStorage.setItem(STORAGE_KEYS.QUOTA, JSON.stringify(q));
-      updateQuotaDisplay();
+    function incrementQuota(delta) {
+      const q = getQuotaState();
+      q.calls += delta;
+      localStorage.setItem(KEYS.QUOTA, JSON.stringify(q));
+      updateQuotaUI();
     }
 
-    function updateQuotaDisplay() {
-      const q = getTodayQuota();
-      const text = document.getElementById("quota-text");
-      const dot = document.getElementById("quota-dot");
-      text.textContent = `Search Calls Today: ${q.searchCalls} / 100`;
-      dot.className = "quota-dot";
-      if (q.searchCalls >= 90) dot.classList.add("crit");
-      else if (q.searchCalls >= 70) dot.classList.add("warn");
+    function updateQuotaUI() {
+      const q = getQuotaState();
+      document.getElementById('quota-text').textContent = `Search Calls: ${q.calls}/100`;
+      const dot = document.getElementById('quota-dot');
+      if (q.calls >= 90) dot.className = 'w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]';
+      else if (q.calls >= 70) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]';
+      else dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
     }
 
     // =========================================================================
     // SEARCH CONTROLS
     // =========================================================================
-    function setKeyword(kw) {
-      document.getElementById("keyword-input").value = kw;
+    function applyPresetKeyword(kw) {
+      document.getElementById('keyword-input').value = kw;
     }
 
     function selectTimeframe(days, btn) {
       state.days = days;
-      document.querySelectorAll("#timeframe-group .seg-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById("rfc-preview").textContent = btn.textContent;
+      document.querySelectorAll('.tf-btn').forEach((b) => {
+        b.className = 'tf-btn py-2 px-2 rounded-xl text-xs font-semibold bg-[#0b0f19] border border-[#1e293b] text-slate-300 hover:border-slate-600 transition';
+      });
+      btn.className = 'tf-btn active py-2 px-2 rounded-xl text-xs font-semibold bg-indigo-600/20 border border-indigo-500 text-indigo-300 transition';
     }
 
     function selectPages(pages, btn) {
       state.pages = pages;
-      document.querySelectorAll("#pages-group .seg-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const vids = pages * 50;
-      const callLabel = pages === 1 ? "1 search call" : `${pages} search calls`;
-      document.getElementById("cost-estimate-badge").textContent = `Est. Cost: ${callLabel} (${vids} videos)`;
+      document.querySelectorAll('.pg-btn').forEach((b) => {
+        b.className = 'pg-btn py-2 px-2.5 rounded-xl text-xs font-semibold bg-[#0b0f19] border border-[#1e293b] text-slate-300 hover:border-slate-600 transition';
+      });
+      btn.className = 'pg-btn active py-2 px-2.5 rounded-xl text-xs font-semibold bg-indigo-600/20 border border-indigo-500 text-indigo-300 transition';
+      document.getElementById('quota-cost-badge').textContent = `Est. Cost: ${pages} search call${pages > 1 ? 's' : ''} (${pages * 50} videos)`;
     }
 
-    function setSubPreset(minVal, maxVal) {
-      document.getElementById("min-subs").value = minVal;
-      document.getElementById("max-subs").value = maxVal;
-    }
-
-    function selectDuration(durMode, btn) {
-      state.durationFilter = durMode;
-      document.querySelectorAll("#duration-group .seg-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
+    function setSubs(minVal, maxVal) {
+      document.getElementById('min-subs').value = minVal;
+      document.getElementById('max-subs').value = maxVal;
     }
 
     // =========================================================================
-    // YOUTUBE DATA API V3 FETCH & ENRICHMENT PIPELINE
+    // PERSISTENT SAVED LEAD LIST MANAGEMENT
     // =========================================================================
-    function parseISODurationSeconds(iso) {
+    function loadSavedLeadsFromStorage() {
+      try {
+        const raw = localStorage.getItem(KEYS.SAVED_LEADS);
+        const parsed = JSON.parse(raw || '[]');
+        state.savedLeads = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        state.savedLeads = [];
+      }
+      updateSavedBadges();
+    }
+
+    function persistSavedLeads() {
+      try {
+        localStorage.setItem(KEYS.SAVED_LEADS, JSON.stringify(state.savedLeads));
+      } catch (e) {
+        showToast('Browser storage full—consider exporting CSV.', 'rose');
+      }
+      updateSavedBadges();
+    }
+
+    function updateSavedBadges() {
+      const count = state.savedLeads.length;
+      document.getElementById('saved-count-badge').textContent = count;
+      document.getElementById('saved-header-pill').textContent = `${count} Creator${count === 1 ? '' : 's'} Saved`;
+    }
+
+    function isChannelSaved(channelId) {
+      return state.savedLeads.some((l) => l.channelId === channelId);
+    }
+
+    function toggleSaveLead(channelId) {
+      const existingIdx = state.savedLeads.findIndex((l) => l.channelId === channelId);
+      if (existingIdx >= 0) {
+        const removedName = state.savedLeads[existingIdx].channelName;
+        state.savedLeads.splice(existingIdx, 1);
+        persistSavedLeads();
+        renderSearchResults();
+        showToast(`Removed ${removedName} from Saved List`, 'amber');
+        return;
+      }
+
+      const candidate = state.searchResults.find((l) => l.channelId === channelId);
+      if (!candidate) return;
+
+      const savedRecord = {
+        ...candidate,
+        sourceKeyword: state.currentKeyword,
+        manualEmail: candidate.emails.join('; '),
+        status: candidate.emails.length > 0 ? 'Unlocked Email' : 'Ready',
+        notes: '',
+        savedAt: new Date().toISOString()
+      };
+
+      state.savedLeads.unshift(savedRecord);
+      persistSavedLeads();
+      renderSearchResults();
+      showToast(`Saved ${candidate.channelName} (${state.savedLeads.length} total)`);
+    }
+
+    function saveAllFilteredLeads() {
+      const filtered = getFilteredSearchResults();
+      if (filtered.length === 0) {
+        showToast('No filtered leads to save.', 'amber');
+        return;
+      }
+
+      let addedCount = 0;
+      for (let i = filtered.length - 1; i >= 0; i--) {
+        const item = filtered[i];
+        if (!isChannelSaved(item.channelId)) {
+          state.savedLeads.unshift({
+            ...item,
+            sourceKeyword: state.currentKeyword,
+            manualEmail: item.emails.join('; '),
+            status: item.emails.length > 0 ? 'Unlocked Email' : 'Ready',
+            notes: '',
+            savedAt: new Date().toISOString()
+          });
+          addedCount++;
+        }
+      }
+
+      persistSavedLeads();
+      renderSearchResults();
+      if (addedCount > 0) {
+        showToast(`Added ${addedCount} new lead${addedCount === 1 ? '' : 's'} to Saved List!`);
+      } else {
+        showToast('All filtered leads are already in your Saved List.', 'amber');
+      }
+    }
+
+    function updateSavedField(channelId, field, value) {
+      const lead = state.savedLeads.find((l) => l.channelId === channelId);
+      if (!lead) return;
+      lead[field] = value;
+      if (field === 'manualEmail' && value.trim() && lead.status === 'Ready') {
+        lead.status = 'Unlocked Email';
+      }
+      persistSavedLeads();
+    }
+
+    function removeSavedLead(channelId) {
+      state.savedLeads = state.savedLeads.filter((l) => l.channelId !== channelId);
+      persistSavedLeads();
+      renderSavedWorkspace();
+      showToast('Removed lead from Saved List.', 'amber');
+    }
+
+    function handleClearSavedClick() {
+      const btn = document.getElementById('clear-saved-btn');
+      if (!state.clearConfirmArmed) {
+        state.clearConfirmArmed = true;
+        btn.textContent = 'Click Again to Confirm Clear';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold transition';
+        state.clearConfirmTimer = setTimeout(() => {
+          state.clearConfirmArmed = false;
+          btn.textContent = 'Clear Saved List';
+          btn.className = 'px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold transition';
+        }, 3500);
+      } else {
+        clearTimeout(state.clearConfirmTimer);
+        state.clearConfirmArmed = false;
+        btn.textContent = 'Clear Saved List';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold transition';
+        state.savedLeads = [];
+        persistSavedLeads();
+        renderSavedWorkspace();
+        showToast('Saved Lead List cleared.', 'amber');
+      }
+    }
+
+    // =========================================================================
+    // YOUTUBE DATA API V3 SEARCH & ENRICHMENT
+    // =========================================================================
+    function parseISODuration(iso) {
       if (!iso) return 0;
-      const match = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-      if (!match) return 0;
-      const h = parseInt(match[1] || "0", 10);
-      const m = parseInt(match[2] || "0", 10);
-      const s = parseInt(match[3] || "0", 10);
-      return h * 3600 + m * 60 + s;
+      const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+      if (!m) return 0;
+      return (parseInt(m[1] || '0', 10) * 3600) + (parseInt(m[2] || '0', 10) * 60) + parseInt(m[3] || '0', 10);
     }
 
     function formatDuration(sec) {
-      if (!sec) return "0:00";
       const h = Math.floor(sec / 3600);
       const m = Math.floor((sec % 3600) / 60);
       const s = sec % 60;
-      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-      return `${m}:${String(s).padStart(2, "0")}`;
+      return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
     }
 
-    function formatNumber(n) {
-      const num = Number(n || 0);
-      if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
-      if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, "") + "K";
-      return num.toLocaleString();
+    function formatCompact(num) {
+      const n = Number(num || 0);
+      if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+      return n.toLocaleString();
     }
 
-    function timeAgo(isoDate) {
-      const diffMs = Date.now() - new Date(isoDate).getTime();
-      const mins = Math.floor(diffMs / 60000);
+    function timeAgo(iso) {
+      const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
       if (mins < 60) return `${Math.max(1, mins)}m ago`;
       const hrs = Math.floor(mins / 60);
       if (hrs < 24) return `${hrs}h ago`;
-      const days = Math.floor(hrs / 24);
-      return `${days}d ago`;
+      return `${Math.floor(hrs / 24)}d ago`;
     }
 
-    function extractContactsAndStack(text) {
-      // 1. Emails (filter false-positive asset filenames)
+    function parseDescriptionMetadata(text) {
       const rawEmails = text.match(EMAIL_REGEX) || [];
-      const cleanEmails = [...new Set(
+      const emails = [...new Set(
         rawEmails
-          .map((e) => e.toLowerCase().replace(/[.,;:]+$/, ""))
-          .filter((e) => !IGNORED_EMAIL_EXT.test(e) && !e.includes("example.com"))
+          .map((e) => e.toLowerCase().replace(/[.,;:]+$/, ''))
+          .filter((e) => !IGNORED_EXT.test(e) && !e.includes('example.com'))
       )];
 
-      // 2. Outbound URLs categorized
       const rawUrls = text.match(URL_REGEX) || [];
-      const uniqueUrls = [...new Set(
+      const urls = [...new Set(
         rawUrls
-          .map((u) => u.replace(/[.,;:!?)]+$/, ""))
-          .filter((u) => !u.includes("youtube.com/watch") && !u.includes("youtu.be/"))
+          .map((u) => u.replace(/[.,;:!?)]+$/, ''))
+          .filter((u) => !u.includes('youtube.com/watch') && !u.includes('youtu.be/'))
       )];
 
       const newsletters = [];
@@ -1322,21 +955,16 @@ Ebube`;
       const websites = [];
       const socials = [];
 
-      uniqueUrls.forEach((url) => {
-        const lower = url.toLowerCase();
-        if (NEWSLETTER_DOMAINS.some((d) => lower.includes(d))) {
-          newsletters.push(url);
-        } else if (BIO_LINK_DOMAINS.some((d) => lower.includes(d))) {
-          bioLinks.push(url);
-        } else if (SOCIAL_DOMAINS.some((d) => lower.includes(d))) {
-          socials.push(url);
-        } else {
-          websites.push(url);
-        }
+      urls.forEach((u) => {
+        const lower = u.toLowerCase();
+        if (NEWSLETTER_DOMAINS.some((d) => lower.includes(d))) newsletters.push(u);
+        else if (BIO_DOMAINS.some((d) => lower.includes(d))) bioLinks.push(u);
+        else if (SOCIAL_DOMAINS.some((d) => lower.includes(d))) socials.push(u);
+        else websites.push(u);
       });
 
       return {
-        emails: cleanEmails,
+        emails,
         newsletters,
         bioLinks,
         websites,
@@ -1345,192 +973,162 @@ Ebube`;
       };
     }
 
-    function computeFitScore(lead) {
-      if (lead.hasNewsletter) return 15; // Already has Substack/beehiiv/Kit
-      let score = 55; // Base score for active creator without newsletter
-      if (lead.emails.length > 0) score += 25; // Direct email ready
-      if (lead.bioLinks.length > 0 || lead.websites.length > 0) score += 12; // Monetizing via bio link / site
-      if (lead.subscribers >= 10000 && lead.subscribers <= 250000) score += 8; // Sweet spot size
-      return Math.min(100, score);
-    }
-
     async function runLeadSearch() {
       const apiKey = getApiKey();
       if (!apiKey) {
-        document.getElementById("api-drawer").classList.remove("hidden");
-        document.getElementById("api-key-input").focus();
-        showToast("Please add your free YouTube Data API v3 key first.");
+        document.getElementById('api-drawer').classList.remove('hidden');
+        document.getElementById('api-key-input').focus();
+        showToast('Add your free YouTube Data API v3 key first.', 'amber');
         return;
       }
 
-      const keyword = document.getElementById("keyword-input").value.trim();
+      const keyword = document.getElementById('keyword-input').value.trim();
       if (!keyword) {
-        showToast("Enter a niche or keyword to search.");
+        showToast('Enter a niche keyword to search.', 'amber');
         return;
       }
 
-      const minSubs = parseInt(document.getElementById("min-subs").value || "0", 10);
-      const maxSubs = parseInt(document.getElementById("max-subs").value || "0", 10);
-      const dedupeChannels = document.getElementById("dedupe-toggle").checked;
+      state.currentKeyword = keyword;
+      const minSubs = parseInt(document.getElementById('min-subs').value || '0', 10);
+      const maxSubs = parseInt(document.getElementById('max-subs').value || '0', 10);
+      const excludeShorts = document.getElementById('exclude-shorts-toggle').checked;
+      const dedupeChannel = document.getElementById('dedupe-channel-toggle').checked;
+      const hideNewsletter = document.getElementById('hide-nl-toggle').checked;
 
-      // UI Loading state
-      const runBtn = document.getElementById("run-search-btn");
+      const runBtn = document.getElementById('run-search-btn');
       runBtn.disabled = true;
-      document.getElementById("empty-state").classList.add("hidden");
-      document.getElementById("cards-container").classList.add("hidden");
-      document.getElementById("table-container").classList.add("hidden");
-      document.getElementById("loading-state").classList.remove("hidden");
+      document.getElementById('empty-panel').classList.add('hidden');
+      document.getElementById('results-cards-grid').classList.add('hidden');
+      document.getElementById('results-table-wrap').classList.add('hidden');
+      document.getElementById('loading-panel').classList.remove('hidden');
 
-      const publishedAfter = new Date(Date.now() - state.days * 24 * 60 * 60 * 1000).toISOString();
+      const publishedAfter = new Date(Date.now() - state.days * 86400000).toISOString();
 
       try {
         let searchItems = [];
-        let pageToken = "";
-        let searchCallsMade = 0;
+        let pageToken = '';
+        let callsMade = 0;
 
-        // 1. Fetch 1..N pages from search.list
         for (let p = 0; p < state.pages; p++) {
-          document.getElementById("loading-msg").textContent = `Fetching search page ${p + 1} of ${state.pages}...`;
+          document.getElementById('loading-status').textContent = `Fetching YouTube search page ${p + 1} of ${state.pages}...`;
           const params = new URLSearchParams({
-            part: "snippet",
+            part: 'snippet',
             q: keyword,
-            type: "video",
-            order: "date",
+            type: 'video',
+            order: 'date',
             publishedAfter,
-            maxResults: "50",
+            maxResults: '50',
             key: apiKey
           });
-          if (pageToken) params.set("pageToken", pageToken);
+          if (pageToken) params.set('pageToken', pageToken);
 
           const res = await fetch(`https://www.googleapis.com/youtube/v3/search?${params.toString()}`);
           const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || `YouTube API error (${res.status})`);
 
-          if (!res.ok) {
-            throw new Error(data.error?.message || `YouTube API error (${res.status})`);
-          }
-
-          searchCallsMade++;
-          if (data.items && data.items.length > 0) {
-            searchItems = searchItems.concat(data.items);
-          }
+          callsMade++;
+          if (data.items) searchItems = searchItems.concat(data.items);
           if (!data.nextPageToken) break;
           pageToken = data.nextPageToken;
         }
 
-        incrementQuota(searchCallsMade, 0);
+        incrementQuota(callsMade);
 
         if (searchItems.length === 0) {
-          state.leads = [];
-          document.getElementById("loading-state").classList.add("hidden");
-          document.getElementById("empty-state").classList.remove("hidden");
-          document.getElementById("empty-state").innerHTML = `
-            <div style="font-size:1.6rem; margin-bottom:8px;">🔍</div>
-            <div style="font-weight:700;">No videos found for "${escapeHtml(keyword)}" in the last ${state.days} day(s)</div>
-            <p style="font-size:0.82rem; color:var(--text-secondary); margin-top:4px;">Try expanding your timeframe or broadening your keyword.</p>
+          state.searchResults = [];
+          document.getElementById('loading-panel').classList.add('hidden');
+          document.getElementById('search-toolbar').classList.add('hidden');
+          const empty = document.getElementById('empty-panel');
+          empty.classList.remove('hidden');
+          empty.innerHTML = `
+            <h3 class="text-base font-bold text-white">No recent videos found for "${escapeHtml(keyword)}"</h3>
+            <p class="text-xs text-slate-400">Try widening your timeframe to 14 or 30 days, or use specific sub-topic terms with <code class="font-mono text-emerald-400">|</code> OR operators.</p>
           `;
           runBtn.disabled = false;
           return;
         }
 
-        // Deduplicate video IDs
-        const uniqueVideoIds = [...new Set(searchItems.map((i) => i.id?.videoId).filter(Boolean))];
+        const videoIds = [...new Set(searchItems.map((i) => i.id?.videoId).filter(Boolean))];
+        document.getElementById('loading-status').textContent = `Inspecting ${videoIds.length} videos & durations...`;
 
-        // 2. Batch videos.list (50 IDs per call)
-        document.getElementById("loading-msg").textContent = `Inspecting ${uniqueVideoIds.length} videos & durations...`;
-        const videoDetailsMap = {};
-        let detailCalls = 0;
-
-        for (let i = 0; i < uniqueVideoIds.length; i += 50) {
-          const chunk = uniqueVideoIds.slice(i, i + 50);
+        const videosMap = {};
+        for (let i = 0; i < videoIds.length; i += 50) {
+          const chunk = videoIds.slice(i, i + 50);
           const vParams = new URLSearchParams({
-            part: "snippet,statistics,contentDetails",
-            id: chunk.join(","),
+            part: 'snippet,statistics,contentDetails',
+            id: chunk.join(','),
             key: apiKey
           });
           const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?${vParams.toString()}`);
           const vData = await vRes.json();
-          if (!vRes.ok) throw new Error(vData.error?.message || "Failed fetching video details");
-          detailCalls++;
-          (vData.items || []).forEach((v) => {
-            videoDetailsMap[v.id] = v;
-          });
+          if (!vRes.ok) throw new Error(vData.error?.message || 'Error fetching video details');
+          (vData.items || []).forEach((v) => { videosMap[v.id] = v; });
         }
 
-        // Filter videos by duration first so we only fetch channels for valid videos
-        const validVideos = Object.values(videoDetailsMap).filter((v) => {
-          const sec = parseISODurationSeconds(v.contentDetails?.duration);
-          if (state.durationFilter === "no-shorts" && sec < 90) return false;
-          if (state.durationFilter === "long-only" && sec < 180) return false;
+        const validVideos = Object.values(videosMap).filter((v) => {
+          const sec = parseISODuration(v.contentDetails?.duration);
+          if (excludeShorts && sec < 90) return false;
           return true;
         });
 
-        const uniqueChannelIds = [...new Set(validVideos.map((v) => v.snippet?.channelId).filter(Boolean))];
+        const channelIds = [...new Set(validVideos.map((v) => v.snippet?.channelId).filter(Boolean))];
+        document.getElementById('loading-status').textContent = `Scanning ${channelIds.length} creator bios & subscriber counts...`;
 
-        // 3. Batch channels.list (50 IDs per call)
-        document.getElementById("loading-msg").textContent = `Scanning ${uniqueChannelIds.length} creator bios & subscriber counts...`;
         const channelsMap = {};
-
-        for (let i = 0; i < uniqueChannelIds.length; i += 50) {
-          const chunk = uniqueChannelIds.slice(i, i + 50);
+        for (let i = 0; i < channelIds.length; i += 50) {
+          const chunk = channelIds.slice(i, i + 50);
           const cParams = new URLSearchParams({
-            part: "snippet,statistics,brandingSettings",
-            id: chunk.join(","),
+            part: 'snippet,statistics,brandingSettings',
+            id: chunk.join(','),
             key: apiKey
           });
           const cRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?${cParams.toString()}`);
           const cData = await cRes.json();
-          if (!cRes.ok) throw new Error(cData.error?.message || "Failed fetching channel details");
-          detailCalls++;
-          (cData.items || []).forEach((c) => {
-            channelsMap[c.id] = c;
-          });
+          if (!cRes.ok) throw new Error(cData.error?.message || 'Error fetching channel details');
+          (cData.items || []).forEach((c) => { channelsMap[c.id] = c; });
         }
 
-        incrementQuota(0, detailCalls);
-
-        // 4. Build & qualify lead objects
-        let builtLeads = [];
-        const seenChannels = new Set();
-
-        // Sort videos newest first before deduplicating by channel
         validVideos.sort((a, b) => new Date(b.snippet.publishedAt) - new Date(a.snippet.publishedAt));
+
+        const seenChannels = new Set();
+        const qualified = [];
 
         for (const v of validVideos) {
           const cid = v.snippet.channelId;
           const ch = channelsMap[cid];
           if (!ch) continue;
+          if (dedupeChannel && seenChannels.has(cid)) continue;
 
-          if (dedupeChannels && seenChannels.has(cid)) continue;
-
-          const subs = parseInt(ch.statistics?.subscriberCount || "0", 10);
+          const subs = parseInt(ch.statistics?.subscriberCount || '0', 10);
           if (minSubs > 0 && subs < minSubs) continue;
           if (maxSubs > 0 && subs > maxSubs) continue;
 
+          const combinedText = `${v.snippet?.description || ''}\n${ch.snippet?.description || ''}\n${ch.brandingSettings?.channel?.description || ''}`;
+          const parsed = parseDescriptionMetadata(combinedText);
+
+          if (hideNewsletter && parsed.hasNewsletter) continue;
+
           seenChannels.add(cid);
+          const durSec = parseISODuration(v.contentDetails?.duration);
 
-          const vidDesc = v.snippet?.description || "";
-          const chDesc = ch.snippet?.description || "";
-          const brandingDesc = ch.brandingSettings?.channel?.description || "";
-          const combinedText = `${vidDesc}\n${chDesc}\n${brandingDesc}`;
+          let fitScore = parsed.hasNewsletter ? 20 : 60;
+          if (!parsed.hasNewsletter && parsed.emails.length > 0) fitScore += 25;
+          if (parsed.bioLinks.length > 0 || parsed.websites.length > 0) fitScore += 10;
+          if (subs >= 10000 && subs <= 250000) fitScore += 5;
 
-          const parsed = extractContactsAndStack(combinedText);
-          const durationSec = parseISODurationSeconds(v.contentDetails?.duration);
-
-          const lead = {
-            id: `${cid}_${v.id}`,
+          qualified.push({
             channelId: cid,
-            channelName: ch.snippet?.title || v.snippet?.channelTitle || "Unknown Channel",
-            customUrl: ch.snippet?.customUrl || "",
-            avatar: ch.snippet?.thumbnails?.default?.url || "",
+            channelName: ch.snippet?.title || v.snippet?.channelTitle || 'Unknown Creator',
+            handle: ch.snippet?.customUrl || '',
+            avatar: ch.snippet?.thumbnails?.default?.url || '',
             subscribers: subs,
             videoId: v.id,
-            videoTitle: v.snippet?.title || "",
+            videoTitle: v.snippet?.title || '',
             videoUrl: `https://www.youtube.com/watch?v=${v.id}`,
-            videoThumb: v.snippet?.thumbnails?.medium?.url || v.snippet?.thumbnails?.default?.url || "",
-            publishedAt: v.snippet?.publishedAt || "",
-            durationSec,
-            durationFormatted: formatDuration(durationSec),
-            views: parseInt(v.statistics?.viewCount || "0", 10),
+            videoThumb: v.snippet?.thumbnails?.medium?.url || v.snippet?.thumbnails?.default?.url || '',
+            publishedAt: v.snippet?.publishedAt || '',
+            durationFormatted: formatDuration(durSec),
+            views: parseInt(v.statistics?.viewCount || '0', 10),
             emails: parsed.emails,
             newsletters: parsed.newsletters,
             bioLinks: parsed.bioLinks,
@@ -1538,96 +1136,61 @@ Ebube`;
             socials: parsed.socials,
             hasNewsletter: parsed.hasNewsletter,
             aboutUrl: `https://www.youtube.com/channel/${cid}/about`,
-            fitScore: 0
-          };
-
-          lead.fitScore = computeFitScore(lead);
-          builtLeads.push(lead);
+            fitScore: Math.min(100, fitScore)
+          });
         }
 
-        state.leads = builtLeads;
-        saveSessionToStorage(keyword);
-
-        document.getElementById("loading-state").classList.add("hidden");
-        renderResults();
-        showToast(`Found ${builtLeads.length} qualified creators!`);
+        state.searchResults = qualified;
+        document.getElementById('loading-panel').classList.add('hidden');
+        renderSearchResults();
+        showToast(`Found ${qualified.length} qualified creators for "${keyword}"`);
       } catch (err) {
-        document.getElementById("loading-state").classList.add("hidden");
-        document.getElementById("empty-state").classList.remove("hidden");
-        document.getElementById("empty-state").innerHTML = `
-          <div style="font-size:1.6rem; margin-bottom:8px;">⚠️</div>
-          <div style="font-weight:700; color:var(--rose);">API Request Error</div>
-          <p style="font-size:0.82rem; color:var(--text-secondary); max-width:540px; margin:6px auto 0;">${escapeHtml(err.message)}</p>
+        document.getElementById('loading-panel').classList.add('hidden');
+        const empty = document.getElementById('empty-panel');
+        empty.classList.remove('hidden');
+        empty.innerHTML = `
+          <h3 class="text-base font-bold text-rose-400">YouTube API Request Failed</h3>
+          <p class="text-xs text-slate-300 max-w-lg mx-auto">${escapeHtml(err.message)}</p>
         `;
-        showToast("Error querying YouTube API.");
+        showToast('API Error—check details on screen.', 'rose');
       } finally {
         runBtn.disabled = false;
       }
     }
 
-    function saveSessionToStorage(keyword) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(state.leads));
-        localStorage.setItem(STORAGE_KEYS.LAST_META, JSON.stringify({ keyword, savedAt: Date.now() }));
-      } catch (e) {}
-    }
-
-    function restoreSavedSession() {
-      try {
-        const rawLeads = localStorage.getItem(STORAGE_KEYS.LEADS);
-        const rawMeta = localStorage.getItem(STORAGE_KEYS.LAST_META);
-        if (rawLeads) {
-          const parsed = JSON.parse(rawLeads);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            state.leads = parsed;
-            if (rawMeta) {
-              const meta = JSON.parse(rawMeta);
-              if (meta.keyword) document.getElementById("keyword-input").value = meta.keyword;
-            }
-            renderResults();
-          }
-        }
-      } catch (e) {}
-    }
-
     // =========================================================================
-    // FILTERING, SORTING & RENDERING RESULTS
+    // RENDER SEARCH RESULTS
     // =========================================================================
-    function setStatusFilter(filter, btn) {
-      state.statusFilter = filter;
-      document.querySelectorAll("#status-filter-pills .filter-pill").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderResults();
+    function setResultFilter(filter, btn) {
+      state.resultFilter = filter;
+      document.querySelectorAll('.rf-pill').forEach((b) => {
+        b.className = 'rf-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0b0f19] text-slate-300 border border-[#1e293b] hover:border-slate-600 transition';
+      });
+      btn.className = 'rf-pill active px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-950 transition';
+      renderSearchResults();
     }
 
-    function setViewMode(mode) {
-      state.viewMode = mode;
-      document.getElementById("view-cards-btn").classList.toggle("active", mode === "cards");
-      document.getElementById("view-table-btn").classList.toggle("active", mode === "table");
-      renderResults();
+    function setSearchViewMode(mode) {
+      state.searchViewMode = mode;
+      document.getElementById('view-cards-btn').className = mode === 'cards' ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white' : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+      document.getElementById('view-table-btn').className = mode === 'table' ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white' : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+      renderSearchResults();
     }
 
-    function getFilteredAndSortedLeads() {
-      const q = document.getElementById("local-filter-input").value.trim().toLowerCase();
-      const sortBy = document.getElementById("sort-select").value;
-
-      let list = state.leads.filter((lead) => {
-        if (state.statusFilter === "has-email" && lead.emails.length === 0) return false;
-        if (state.statusFilter === "prime" && lead.hasNewsletter) return false;
-        if (state.statusFilter === "hide-nl" && lead.hasNewsletter) return false;
-
-        if (q) {
-          const hay = `${lead.channelName} ${lead.customUrl} ${lead.videoTitle} ${lead.emails.join(" ")}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+    function getFilteredSearchResults() {
+      const sortBy = document.getElementById('sort-results-select').value;
+      const list = state.searchResults.filter((l) => {
+        if (state.resultFilter === 'prime') return !l.hasNewsletter && l.emails.length > 0;
+        if (state.resultFilter === 'has-email') return l.emails.length > 0;
+        if (state.resultFilter === 'captcha') return !l.hasNewsletter && l.emails.length === 0;
+        if (state.resultFilter === 'unsaved') return !isChannelSaved(l.channelId);
         return true;
       });
 
       list.sort((a, b) => {
-        if (sortBy === "subs") return b.subscribers - a.subscribers;
-        if (sortBy === "views") return b.views - a.views;
-        if (sortBy === "recent") return new Date(b.publishedAt) - new Date(a.publishedAt);
-        // Default: highest fit score, tie-break by subscribers
+        if (sortBy === 'subs') return b.subscribers - a.subscribers;
+        if (sortBy === 'views') return b.views - a.views;
+        if (sortBy === 'recent') return new Date(b.publishedAt) - new Date(a.publishedAt);
         if (b.fitScore !== a.fitScore) return b.fitScore - a.fitScore;
         return b.subscribers - a.subscribers;
       });
@@ -1635,369 +1198,430 @@ Ebube`;
       return list;
     }
 
-    function renderResults() {
-      const total = state.leads.length;
-      if (total === 0) {
-        document.getElementById("stats-bar").classList.add("hidden");
-        document.getElementById("results-toolbar").classList.add("hidden");
-        document.getElementById("cards-container").classList.add("hidden");
-        document.getElementById("table-container").classList.add("hidden");
-        document.getElementById("empty-state").classList.remove("hidden");
+    function renderSearchResults() {
+      const all = state.searchResults;
+      const toolbar = document.getElementById('search-toolbar');
+      const empty = document.getElementById('empty-panel');
+      const cardsGrid = document.getElementById('results-cards-grid');
+      const tableWrap = document.getElementById('results-table-wrap');
+
+      if (all.length === 0) {
+        toolbar.classList.add('hidden');
+        cardsGrid.classList.add('hidden');
+        tableWrap.classList.add('hidden');
+        empty.classList.remove('hidden');
         return;
       }
 
-      document.getElementById("empty-state").classList.add("hidden");
-      document.getElementById("stats-bar").classList.remove("hidden");
-      document.getElementById("results-toolbar").classList.remove("hidden");
+      empty.classList.add('hidden');
+      toolbar.classList.remove('hidden');
 
-      // Update summary metrics
-      const primeCount = state.leads.filter((l) => !l.hasNewsletter).length;
-      const emailCount = state.leads.filter((l) => l.emails.length > 0).length;
-      const captchaCount = state.leads.filter((l) => !l.hasNewsletter && l.emails.length === 0).length;
+      // Update filter counts
+      document.getElementById('count-all').textContent = all.length;
+      document.getElementById('count-prime').textContent = all.filter((l) => !l.hasNewsletter && l.emails.length > 0).length;
+      document.getElementById('count-email').textContent = all.filter((l) => l.emails.length > 0).length;
+      document.getElementById('count-captcha').textContent = all.filter((l) => !l.hasNewsletter && l.emails.length === 0).length;
+      document.getElementById('count-unsaved').textContent = all.filter((l) => !isChannelSaved(l.channelId)).length;
 
-      document.getElementById("stat-total").textContent = total;
-      document.getElementById("stat-prime").textContent = primeCount;
-      document.getElementById("stat-emails").textContent = emailCount;
-      document.getElementById("stat-captcha").textContent = captchaCount;
+      const filtered = getFilteredSearchResults();
 
-      const filtered = getFilteredAndSortedLeads();
-
-      if (state.viewMode === "cards") {
-        document.getElementById("table-container").classList.add("hidden");
-        const container = document.getElementById("cards-container");
-        container.classList.remove("hidden");
-
+      if (state.searchViewMode === 'cards') {
+        tableWrap.classList.add('hidden');
+        cardsGrid.classList.remove('hidden');
         if (filtered.length === 0) {
-          container.innerHTML = `<div class="state-box" style="grid-column:1/-1; margin-top:0;">No creators match your current filter toggle.</div>`;
+          cardsGrid.innerHTML = `<div class="col-span-full rounded-2xl bg-[#111827] border border-[#1e293b] p-8 text-center text-xs text-slate-400">No leads match this filter pill.</div>`;
           return;
         }
-
-        container.innerHTML = filtered.map((lead) => renderLeadCard(lead)).join("");
+        cardsGrid.innerHTML = filtered.map((lead) => buildSearchCardHTML(lead)).join('');
       } else {
-        document.getElementById("cards-container").classList.add("hidden");
-        const tableWrap = document.getElementById("table-container");
-        tableWrap.classList.remove("hidden");
-        const tbody = document.getElementById("table-body");
-
+        cardsGrid.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+        const tbody = document.getElementById('results-table-body');
         if (filtered.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:var(--text-secondary);">No creators match your current filter toggle.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No leads match this filter pill.</td></tr>`;
           return;
         }
-
-        tbody.innerHTML = filtered.map((lead) => renderLeadRow(lead)).join("");
+        tbody.innerHTML = filtered.map((lead) => buildSearchRowHTML(lead)).join('');
       }
     }
 
-    function renderBadgesHTML(lead) {
-      let badges = [];
-      badges.push(`<span class="badge badge-score">Fit ${lead.fitScore}/100</span>`);
+    function buildSearchCardHTML(lead) {
+      const saved = isChannelSaved(lead.channelId);
+      const cid = escapeAttr(lead.channelId);
 
-      if (lead.hasNewsletter) {
-        badges.push(`<span class="badge badge-nl">Already Has Newsletter</span>`);
-      } else {
-        badges.push(`<span class="badge badge-prime">Prime Target (No Newsletter)</span>`);
-      }
+      const saveBtnHTML = saved
+        ? `<button onclick="toggleSaveLead('${cid}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs transition shrink-0">✓ Saved</button>`
+        : `<button onclick="toggleSaveLead('${cid}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-sm transition shrink-0">+ Save Lead</button>`;
 
-      if (lead.emails.length > 0) {
-        badges.push(`<span class="badge badge-email">Email Found in Bio/Desc</span>`);
-      } else {
-        badges.push(`<span class="badge badge-captcha">CAPTCHA Unlock Needed</span>`);
-      }
+      const statusBadge = lead.hasNewsletter
+        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">Has Newsletter</span>`
+        : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">No Newsletter</span>`;
 
-      return badges.join("");
-    }
+      const emailBadge = lead.emails.length > 0
+        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Email Ready</span>`
+        : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">CAPTCHA /about</span>`;
 
-    function renderLinksHTML(lead) {
-      const items = [];
-      lead.newsletters.forEach((u) => {
-        items.push(`<a class="ext-link nl-tool" href="${escapeAttr(u)}" target="_blank" rel="noopener" title="${escapeAttr(u)}">📰 ${cleanDomain(u)}</a>`);
-      });
-      lead.bioLinks.forEach((u) => {
-        items.push(`<a class="ext-link bio-tool" href="${escapeAttr(u)}" target="_blank" rel="noopener" title="${escapeAttr(u)}">🔗 ${cleanDomain(u)}</a>`);
-      });
-      lead.websites.slice(0, 3).forEach((u) => {
-        items.push(`<a class="ext-link" href="${escapeAttr(u)}" target="_blank" rel="noopener" title="${escapeAttr(u)}">🌐 ${cleanDomain(u)}</a>`);
-      });
-      lead.socials.slice(0, 2).forEach((u) => {
-        items.push(`<a class="ext-link" href="${escapeAttr(u)}" target="_blank" rel="noopener" title="${escapeAttr(u)}">💬 ${cleanDomain(u)}</a>`);
-      });
-      if (items.length === 0) {
-        return `<span style="font-size:0.72rem; color:var(--text-muted);">No outbound links listed in description</span>`;
-      }
-      return items.join("");
-    }
+      const emailsHTML = lead.emails.length > 0
+        ? lead.emails.map((e) => `<button onclick="copyText('${escapeAttr(e)}', 'Copied ${escapeAttr(e)}')" class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20">${escapeHtml(e)}</button>`).join(' ')
+        : `<span class="text-[11px] text-amber-300/90">No email in bio text — unlock via /about</span>`;
 
-    function renderLeadCard(lead) {
-      const cardClass = lead.hasNewsletter ? "lead-card has-nl" : "lead-card prime";
-      const safeId = escapeAttr(lead.id);
-
-      const emailSection =
-        lead.emails.length > 0
-          ? `<div class="email-pill-row">
-              ${lead.emails
-                .map(
-                  (em) =>
-                    `<span class="email-tag" onclick="copyToClipboard('${escapeAttr(em)}', 'Copied ${escapeAttr(em)}')" title="Click to copy email">✉️ ${escapeHtml(em)}</span>`
-                )
-                .join("")}
-            </div>`
-          : `<div style="font-size:0.74rem; color:var(--amber);">
-              🔒 No public email in text — click <strong>Unlock /about</strong> to reveal CAPTCHA email
-            </div>`;
-
-      const primaryContactBtn =
-        lead.emails.length > 0
-          ? `<button class="btn btn-secondary btn-sm" onclick="copyLeadEmail('${safeId}')">Copy Email</button>`
-          : `<a class="btn btn-amber btn-sm" href="${escapeAttr(lead.aboutUrl)}" target="_blank" rel="noopener">Unlock /about ↗</a>`;
+      const links = [...lead.bioLinks, ...lead.websites].slice(0, 3);
+      const linksHTML = links.length > 0
+        ? links.map((u) => `<a href="${escapeAttr(u)}" target="_blank" rel="noopener" class="text-[11px] px-2 py-0.5 rounded bg-[#0b0f19] border border-[#1e293b] text-slate-300 hover:text-white truncate max-w-[160px]">${cleanDomain(u)}</a>`).join(' ')
+        : '';
 
       return `
-        <article class="${cardClass}">
-          <div style="display:flex; flex-direction:column; gap:12px;">
-            <div class="lead-top">
-              <div class="channel-info">
-                <img class="avatar" src="${escapeAttr(lead.avatar)}" alt="" loading="lazy" onerror="this.style.display='none'" />
-                <div style="min-width:0;">
-                  <div class="channel-name" title="${escapeAttr(lead.channelName)}">${escapeHtml(lead.channelName)}</div>
-                  <div class="channel-meta">
-                    <span>${formatNumber(lead.subscribers)} subs</span>
-                    ${lead.customUrl ? `<span>• ${escapeHtml(lead.customUrl)}</span>` : ""}
-                  </div>
+        <article class="rounded-2xl bg-[#111827] border ${saved ? 'border-emerald-500/50' : 'border-[#1e293b]'} p-4 flex flex-col justify-between gap-3.5 shadow-lg transition">
+          <div class="space-y-3">
+            <!-- Header -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${escapeAttr(lead.avatar)}" alt="" class="w-10 h-10 rounded-full bg-slate-800 object-cover shrink-0" onerror="this.style.display='none'" />
+                <div class="min-w-0">
+                  <h3 class="text-sm font-bold text-white truncate" title="${escapeAttr(lead.channelName)}">${escapeHtml(lead.channelName)}</h3>
+                  <p class="font-mono text-[11px] text-slate-400 truncate">${formatCompact(lead.subscribers)} subs ${lead.handle ? '• ' + escapeHtml(lead.handle) : ''}</p>
                 </div>
               </div>
+              ${saveBtnHTML}
             </div>
 
-            <div class="badge-stack">${renderBadgesHTML(lead)}</div>
+            <!-- Badges -->
+            <div class="flex flex-wrap gap-1.5">
+              ${statusBadge}
+              ${emailBadge}
+              <span class="font-mono px-2 py-0.5 rounded-full text-[11px] bg-[#0b0f19] text-slate-400 border border-[#1e293b]">Fit ${lead.fitScore}</span>
+            </div>
 
-            <a class="video-box" href="${escapeAttr(lead.videoUrl)}" target="_blank" rel="noopener">
-              <img class="video-thumb" src="${escapeAttr(lead.videoThumb)}" alt="" loading="lazy" onerror="this.style.display='none'" />
-              <div style="min-width:0;">
-                <div class="video-title" title="${escapeAttr(lead.videoTitle)}">${escapeHtml(lead.videoTitle)}</div>
-                <div class="video-stats">${timeAgo(lead.publishedAt)} • ${lead.durationFormatted} • ${formatNumber(lead.views)} views</div>
+            <!-- Latest Video -->
+            <a href="${escapeAttr(lead.videoUrl)}" target="_blank" rel="noopener" class="flex gap-2.5 p-2 rounded-xl bg-[#0b0f19] border border-[#1e293b] hover:border-indigo-500/50 transition">
+              <img src="${escapeAttr(lead.videoThumb)}" alt="" class="w-24 h-14 rounded-lg object-cover bg-slate-800 shrink-0" onerror="this.style.display='none'" />
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-100 line-clamp-2 leading-snug" title="${escapeAttr(lead.videoTitle)}">${escapeHtml(lead.videoTitle)}</p>
+                <p class="font-mono text-[10px] text-slate-400 mt-1">${timeAgo(lead.publishedAt)} • ${lead.durationFormatted} • ${formatCompact(lead.views)} views</p>
               </div>
             </a>
 
-            <div class="contact-box">
-              ${emailSection}
-              <div class="links-row">${renderLinksHTML(lead)}</div>
+            <!-- Contacts & Links -->
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap gap-1">${emailsHTML}</div>
+              ${linksHTML ? `<div class="flex flex-wrap gap-1">${linksHTML}</div>` : ''}
             </div>
           </div>
 
-          <div class="card-footer">
-            <button class="btn btn-primary btn-sm" onclick="copyPersonalizedPitch('${safeId}')">
-              📋 Copy Pitch
+          <!-- Card Footer Actions -->
+          <div class="pt-2.5 border-t border-[#1e293b] flex items-center gap-2">
+            <button onclick="copyPitchForSearchLead('${cid}')" class="flex-1 py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition">
+              Copy Pitch
             </button>
-            ${primaryContactBtn}
-            <a class="btn btn-ghost btn-sm" href="${escapeAttr(lead.aboutUrl)}" target="_blank" rel="noopener" title="Open Channel About Tab">/about</a>
+            <a href="${escapeAttr(lead.aboutUrl)}" target="_blank" rel="noopener" class="py-1.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition">
+              /about ↗
+            </a>
           </div>
         </article>
       `;
     }
 
-    function renderLeadRow(lead) {
-      const safeId = escapeAttr(lead.id);
-      const emailCell =
-        lead.emails.length > 0
-          ? lead.emails
-              .map((em) => `<span class="email-tag" onclick="copyToClipboard('${escapeAttr(em)}', 'Copied ${escapeAttr(em)}')">${escapeHtml(em)}</span>`)
-              .join("<br/>")
-          : `<a href="${escapeAttr(lead.aboutUrl)}" target="_blank" rel="noopener" style="color:var(--amber); font-size:0.74rem; font-weight:600; text-decoration:none;">Unlock /about ↗</a>`;
+    function buildSearchRowHTML(lead) {
+      const saved = isChannelSaved(lead.channelId);
+      const cid = escapeAttr(lead.channelId);
+      const saveBtn = saved
+        ? `<button onclick="toggleSaveLead('${cid}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold text-[11px]">✓ Saved</button>`
+        : `<button onclick="toggleSaveLead('${cid}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px]">+ Save</button>`;
 
       return `
-        <tr>
-          <td>
-            <div style="font-weight:700; color:var(--text-primary);">${escapeHtml(lead.channelName)}</div>
-            <div style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono);">${escapeHtml(lead.customUrl)}</div>
+        <tr class="hover:bg-slate-800/30">
+          <td class="py-3 px-4 whitespace-nowrap">${saveBtn}</td>
+          <td class="py-3 px-4">
+            <div class="font-bold text-white">${escapeHtml(lead.channelName)}</div>
+            <div class="font-mono text-[11px] text-slate-400">${escapeHtml(lead.handle)}</div>
           </td>
-          <td style="font-family:var(--font-mono); font-weight:600;">${formatNumber(lead.subscribers)}</td>
-          <td><div class="badge-stack">${renderBadgesHTML(lead)}</div></td>
-          <td style="max-width:260px;">
-            <a href="${escapeAttr(lead.videoUrl)}" target="_blank" rel="noopener" style="color:var(--text-primary); text-decoration:none; font-weight:500; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeAttr(lead.videoTitle)}">
-              ${escapeHtml(lead.videoTitle)}
-            </a>
-            <div style="font-size:0.71rem; color:var(--text-muted); font-family:var(--font-mono);">${timeAgo(lead.publishedAt)} • ${lead.durationFormatted}</div>
+          <td class="py-3 px-4 font-mono font-semibold text-slate-200 whitespace-nowrap">${formatCompact(lead.subscribers)}</td>
+          <td class="py-3 px-4 whitespace-nowrap">
+            ${lead.hasNewsletter
+              ? '<span class="px-2 py-0.5 rounded-full text-[11px] bg-rose-500/15 text-rose-300">Has NL</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/15 text-emerald-300">No NL</span>'}
           </td>
-          <td>${emailCell}</td>
-          <td><div class="links-row" style="max-width:200px;">${renderLinksHTML(lead)}</div></td>
-          <td>
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-primary btn-sm" onclick="copyPersonalizedPitch('${safeId}')">Copy Pitch</button>
-              <a class="btn btn-ghost btn-sm" href="${escapeAttr(lead.aboutUrl)}" target="_blank" rel="noopener">/about</a>
-            </div>
+          <td class="py-3 px-4 max-w-[240px]">
+            <a href="${escapeAttr(lead.videoUrl)}" target="_blank" rel="noopener" class="text-slate-200 hover:text-indigo-300 font-medium block truncate" title="${escapeAttr(lead.videoTitle)}">${escapeHtml(lead.videoTitle)}</a>
+            <span class="font-mono text-[10px] text-slate-400">${timeAgo(lead.publishedAt)} • ${lead.durationFormatted}</span>
+          </td>
+          <td class="py-3 px-4">
+            ${lead.emails.length > 0
+              ? `<span class="font-mono text-[11px] text-emerald-300">${escapeHtml(lead.emails[0])}</span>`
+              : `<a href="${escapeAttr(lead.aboutUrl)}" target="_blank" rel="noopener" class="text-amber-300 font-semibold hover:underline">Unlock /about ↗</a>`}
+          </td>
+          <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+            <button onclick="copyPitchForSearchLead('${cid}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold">Pitch</button>
+            <a href="${escapeAttr(lead.aboutUrl)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300">/about</a>
           </td>
         </tr>
       `;
     }
 
     // =========================================================================
-    // COLD PITCH GENERATOR & MODAL
+    // RENDER SAVED LEADS WORKSPACE
     // =========================================================================
-    function getPitchTemplates() {
+    function renderSavedWorkspace() {
+      const emptyPanel = document.getElementById('saved-empty-panel');
+      const tableWrap = document.getElementById('saved-table-wrap');
+      const tbody = document.getElementById('saved-table-body');
+
+      if (state.savedLeads.length === 0) {
+        emptyPanel.classList.remove('hidden');
+        tableWrap.classList.add('hidden');
+        return;
+      }
+
+      emptyPanel.classList.add('hidden');
+      tableWrap.classList.remove('hidden');
+
+      const q = document.getElementById('saved-search-input').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('saved-status-filter').value;
+
+      const filtered = state.savedLeads.filter((lead) => {
+        if (statusFilter !== 'all' && lead.status !== statusFilter) return false;
+        if (!q) return true;
+        const hay = `${lead.channelName} ${lead.handle} ${lead.sourceKeyword} ${lead.manualEmail} ${lead.notes} ${lead.videoTitle}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">No saved leads match your filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((lead) => {
+        const cid = escapeAttr(lead.channelId);
+        const siteLinks = [...(lead.bioLinks || []), ...(lead.websites || [])].slice(0, 2);
+        const linksHTML = siteLinks.map((u) => `<a href="${escapeAttr(u)}" target="_blank" rel="noopener" class="text-[10px] px-1.5 py-0.5 rounded bg-[#0b0f19] border border-[#1e293b] text-slate-300 hover:text-white truncate max-w-[140px]">${cleanDomain(u)}</a>`).join(' ');
+
+        return `
+          <tr class="hover:bg-slate-800/30 align-top">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-white text-xs">${escapeHtml(lead.channelName)}</div>
+              <div class="font-mono text-[11px] text-slate-400">${escapeHtml(lead.handle || '')}</div>
+              <span class="inline-block mt-1 font-mono text-[10px] px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
+                🔍 ${escapeHtml(lead.sourceKeyword || 'Search')}
+              </span>
+            </td>
+
+            <td class="py-3.5 px-3 font-mono font-semibold text-slate-200 whitespace-nowrap">
+              ${formatCompact(lead.subscribers)}
+            </td>
+
+            <td class="py-3.5 px-4 max-w-[230px]">
+              <a href="${escapeAttr(lead.videoUrl)}" target="_blank" rel="noopener" class="text-slate-200 hover:text-indigo-300 font-medium block truncate" title="${escapeAttr(lead.videoTitle)}">
+                ${escapeHtml(lead.videoTitle)}
+              </a>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <a href="${escapeAttr(lead.aboutUrl)}" target="_blank" rel="noopener" class="text-[11px] px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold">
+                  Unlock /about ↗
+                </a>
+                ${linksHTML}
+              </div>
+            </td>
+
+            <td class="py-3.5 px-4">
+              <input
+                type="text"
+                value="${escapeAttr(lead.manualEmail || '')}"
+                placeholder="Paste /about email here..."
+                onchange="updateSavedField('${cid}', 'manualEmail', this.value)"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-[#0b0f19] border border-[#1e293b] focus:border-emerald-500 focus:outline-none font-mono text-xs text-emerald-300 placeholder-slate-500"
+              />
+            </td>
+
+            <td class="py-3.5 px-4 space-y-1.5">
+              <select
+                onchange="updateSavedField('${cid}', 'status', this.value)"
+                class="w-full px-2.5 py-1 rounded-lg bg-[#0b0f19] border border-[#1e293b] text-xs font-semibold text-slate-200 focus:outline-none"
+              >
+                <option value="Ready" ${lead.status === 'Ready' ? 'selected' : ''}>Ready</option>
+                <option value="Unlocked Email" ${lead.status === 'Unlocked Email' ? 'selected' : ''}>Unlocked Email</option>
+                <option value="Pitched" ${lead.status === 'Pitched' ? 'selected' : ''}>Pitched</option>
+                <option value="Follow-up" ${lead.status === 'Follow-up' ? 'selected' : ''}>Follow-up</option>
+              </select>
+              <input
+                type="text"
+                value="${escapeAttr(lead.notes || '')}"
+                placeholder="Notes (e.g. has Stan Store)..."
+                onchange="updateSavedField('${cid}', 'notes', this.value)"
+                class="w-full px-2.5 py-1 rounded-lg bg-[#0b0f19] border border-[#1e293b] focus:border-indigo-500 focus:outline-none text-[11px] text-slate-300 placeholder-slate-500"
+              />
+            </td>
+
+            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
+              <button onclick="copyPitchForSavedLead('${cid}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition">
+                Copy Pitch
+              </button>
+              <button onclick="removeSavedLead('${cid}')" title="Remove from Saved List" class="px-2 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 text-xs font-semibold transition">
+                ✕
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // PITCH GENERATOR & MODAL
+    // =========================================================================
+    function getPitchConfig() {
       return {
-        subject: localStorage.getItem(STORAGE_KEYS.PITCH_SUBJECT) || DEFAULT_PITCH_SUBJECT,
-        body: localStorage.getItem(STORAGE_KEYS.PITCH_BODY) || DEFAULT_PITCH_BODY
+        subject: localStorage.getItem(KEYS.PITCH_SUBJ) || DEFAULT_PITCH_SUBJ,
+        body: localStorage.getItem(KEYS.PITCH_BODY) || DEFAULT_PITCH_BODY
       };
     }
 
-    function loadPitchTemplateInputs() {
-      const tpl = getPitchTemplates();
-      document.getElementById("pitch-subject-input").value = tpl.subject;
-      document.getElementById("pitch-body-input").value = tpl.body;
+    function loadPitchInputs() {
+      const cfg = getPitchConfig();
+      document.getElementById('pitch-subject-input').value = cfg.subject;
+      document.getElementById('pitch-body-input').value = cfg.body;
     }
 
     function openPitchModal() {
-      loadPitchTemplateInputs();
-      document.getElementById("pitch-modal").classList.add("open");
+      loadPitchInputs();
+      document.getElementById('pitch-modal').classList.remove('hidden');
     }
 
     function closePitchModal() {
-      document.getElementById("pitch-modal").classList.remove("open");
+      document.getElementById('pitch-modal').classList.add('hidden');
     }
 
     function savePitchTemplate() {
-      const subj = document.getElementById("pitch-subject-input").value.trim() || DEFAULT_PITCH_SUBJECT;
-      const body = document.getElementById("pitch-body-input").value.trim() || DEFAULT_PITCH_BODY;
-      localStorage.setItem(STORAGE_KEYS.PITCH_SUBJECT, subj);
-      localStorage.setItem(STORAGE_KEYS.PITCH_BODY, body);
+      const subj = document.getElementById('pitch-subject-input').value.trim() || DEFAULT_PITCH_SUBJ;
+      const body = document.getElementById('pitch-body-input').value.trim() || DEFAULT_PITCH_BODY;
+      localStorage.setItem(KEYS.PITCH_SUBJ, subj);
+      localStorage.setItem(KEYS.PITCH_BODY, body);
       closePitchModal();
-      showToast("Cold pitch template saved!");
+      showToast('Cold pitch template saved!');
     }
 
     function resetPitchTemplate() {
-      localStorage.removeItem(STORAGE_KEYS.PITCH_SUBJECT);
-      localStorage.removeItem(STORAGE_KEYS.PITCH_BODY);
-      loadPitchTemplateInputs();
-      showToast("Pitch template reset to default.");
+      localStorage.removeItem(KEYS.PITCH_SUBJ);
+      localStorage.removeItem(KEYS.PITCH_BODY);
+      loadPitchInputs();
+      showToast('Reset pitch template to default.');
     }
 
-    function inferFirstName(channelName) {
-      if (!channelName) return "there";
-      // If channel looks like a personal name (2 words, no "TV", "Podcast", "Channel", "Media", "AI")
-      const cleaned = channelName.replace(/[^a-zA-Z\s-]/g, "").trim();
-      const parts = cleaned.split(/\s+/);
-      const nonNameWords = ["the", "channel", "podcast", "tv", "media", "lab", "labs", "studio", "studios", "ai", "tech", "finance", "daily", "weekly", "academy"];
-      if (parts.length >= 1 && parts.length <= 3 && !nonNameWords.includes(parts[0].toLowerCase())) {
-        return parts[0];
+    function inferFirstName(name) {
+      if (!name) return 'there';
+      const words = name.replace(/[^a-zA-Z\s-]/g, '').trim().split(/\s+/);
+      const stop = ['the', 'channel', 'podcast', 'tv', 'media', 'lab', 'labs', 'studio', 'ai', 'tech', 'finance', 'daily', 'weekly', 'academy'];
+      if (words.length >= 1 && words.length <= 3 && !stop.includes(words[0].toLowerCase())) {
+        return words[0];
       }
-      return "there";
+      return 'there';
     }
 
-    function buildPersonalizedPitch(lead) {
-      const tpl = getPitchTemplates();
+    function renderPitchForLead(lead, nicheOverride) {
+      const cfg = getPitchConfig();
       const firstName = inferFirstName(lead.channelName);
-      const replaceVars = (str) =>
-        str
-          .replace(/\{\{first_name\}\}/gi, firstName)
-          .replace(/\{\{channel_name\}\}/gi, lead.channelName)
-          .replace(/\{\{video_title\}\}/gi, lead.videoTitle)
-          .replace(/\{\{video_url\}\}/gi, lead.videoUrl);
+      const niche = nicheOverride || lead.sourceKeyword || state.currentKeyword || 'your niche';
+      const sub = (tpl) =>
+        tpl
+          .replace(/\{firstName\}/gi, firstName)
+          .replace(/\{channelName\}/gi, lead.channelName)
+          .replace(/\{videoTitle\}/gi, lead.videoTitle)
+          .replace(/\{niche\}/gi, niche);
 
       return {
-        subject: replaceVars(tpl.subject),
-        body: replaceVars(tpl.body)
+        subject: sub(cfg.subject),
+        body: sub(cfg.body)
       };
     }
 
-    function copyPersonalizedPitch(leadId) {
-      const lead = state.leads.find((l) => l.id === leadId);
+    function copyPitchForSearchLead(channelId) {
+      const lead = state.searchResults.find((l) => l.channelId === channelId);
       if (!lead) return;
-      const pitch = buildPersonalizedPitch(lead);
-      copyToClipboard(`Subject: ${pitch.subject}\n\n${pitch.body}`, `Copied personalized pitch for ${lead.channelName}!`);
+      const p = renderPitchForLead(lead, state.currentKeyword);
+      copyText(`Subject: ${p.subject}\n\n${p.body}`, `Copied pitch for ${lead.channelName}!`);
     }
 
-    function copyLeadEmail(leadId) {
-      const lead = state.leads.find((l) => l.id === leadId);
-      if (!lead || lead.emails.length === 0) return;
-      copyToClipboard(lead.emails[0], `Copied ${lead.emails[0]}!`);
+    function copyPitchForSavedLead(channelId) {
+      const lead = state.savedLeads.find((l) => l.channelId === channelId);
+      if (!lead) return;
+      const p = renderPitchForLead(lead, lead.sourceKeyword);
+      copyText(`Subject: ${p.subject}\n\n${p.body}`, `Copied pitch for ${lead.channelName}!`);
     }
 
     // =========================================================================
-    // CSV EXPORT (UTF-8 BOM FOR EXCEL & GOOGLE SHEETS)
+    // BATCH CSV EXPORT (FROM SAVED LEAD LIST)
     // =========================================================================
     function csvEscape(val) {
-      const str = String(val ?? "");
-      if (str.includes('"') || str.includes(",") || str.includes("\n") || str.includes("\r")) {
-        return `"${str.replace(/"/g, '""')}"`;
+      const s = String(val ?? '');
+      if (s.includes('"') || s.includes(',') || s.includes('\n') || s.includes('\r')) {
+        return `"${s.replace(/"/g, '""')}"`;
       }
-      return str;
+      return s;
     }
 
-    function exportCSV(emailOnly) {
-      let rows = getFilteredAndSortedLeads();
-      if (emailOnly) {
-        rows = rows.filter((l) => l.emails.length > 0);
+    function exportSavedCSV(emailsOnly) {
+      let rows = [...state.savedLeads];
+      if (emailsOnly) {
+        rows = rows.filter((l) => (l.manualEmail || '').trim().length > 0);
       }
 
       if (rows.length === 0) {
-        showToast(emailOnly ? "No leads with extracted emails in current view." : "No rows to export.");
+        showToast(emailsOnly ? 'No saved leads have an email address yet.' : 'Your Saved List is empty.', 'amber');
         return;
       }
 
       const headers = [
-        "Channel Name",
-        "Handle",
-        "Subscribers",
-        "Fit Score",
-        "Newsletter Status",
-        "Contact Status",
-        "Extracted Emails",
-        "Video Title",
-        "Video URL",
-        "Published Date",
-        "Duration",
-        "Views",
-        "Link-in-Bio & Website URLs",
-        "Existing Newsletter URLs",
-        "Channel About URL",
-        "Pre-Generated Cold Pitch"
+        'Source Keyword',
+        'Channel Name',
+        'Handle',
+        'Subscribers',
+        'Video Title',
+        'Video URL',
+        'Published Date',
+        'Extracted/Manual Email',
+        'Website/Links',
+        'Newsletter Status',
+        'Channel About URL',
+        'Personalized Cold Pitch',
+        'Notes'
       ];
 
-      const csvLines = [headers.map(csvEscape).join(",")];
+      const lines = [headers.map(csvEscape).join(',')];
 
       rows.forEach((lead) => {
-        const pitch = buildPersonalizedPitch(lead);
+        const pitch = renderPitchForLead(lead, lead.sourceKeyword);
         const fullPitch = `Subject: ${pitch.subject}\n\n${pitch.body}`;
-        const nlStatus = lead.hasNewsletter ? "Already Has Newsletter" : "Prime Target (No Newsletter Found)";
-        const contactStatus = lead.emails.length > 0 ? "Email Found in Bio/Desc" : "CAPTCHA Unlock Needed";
-        const allSiteLinks = [...lead.bioLinks, ...lead.websites].join(" | ");
+        const links = [...(lead.bioLinks || []), ...(lead.websites || [])].join(' | ');
+        const nlStatus = lead.hasNewsletter ? 'Already Has Newsletter' : 'No Newsletter Detected';
+        const statusAndNotes = [lead.status, lead.notes].filter(Boolean).join(' — ');
 
         const row = [
+          lead.sourceKeyword || '',
           lead.channelName,
-          lead.customUrl,
+          lead.handle || '',
           lead.subscribers,
-          lead.fitScore,
-          nlStatus,
-          contactStatus,
-          lead.emails.join("; "),
           lead.videoTitle,
           lead.videoUrl,
           lead.publishedAt,
-          lead.durationFormatted,
-          lead.views,
-          allSiteLinks,
-          lead.newsletters.join(" | "),
+          (lead.manualEmail || '').trim(),
+          links,
+          nlStatus,
           lead.aboutUrl,
-          fullPitch
+          fullPitch,
+          statusAndNotes
         ];
-
-        csvLines.push(row.map(csvEscape).join(","));
+        lines.push(row.map(csvEscape).join(','));
       });
 
-      const bom = "\uFEFF";
-      const blob = new Blob([bom + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      const kwSlug = (document.getElementById("keyword-input").value.trim() || "leads")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-");
+      const a = document.createElement('a');
       const dateStr = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `tubepulse-${kwSlug}${emailOnly ? "-emails-only" : ""}-${dateStr}.csv`;
+      a.download = `tubepulse-saved-leads${emailsOnly ? '-emails-only' : ''}-${dateStr}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      showToast(`Exported ${rows.length} leads to CSV!`);
+      showToast(`Exported ${rows.length} saved lead${rows.length === 1 ? '' : 's'} to CSV!`);
     }
 
     // =========================================================================
@@ -2006,27 +1630,27 @@ Ebube`;
     function cleanDomain(url) {
       try {
         const u = new URL(url);
-        return u.hostname.replace(/^www\./, "") + (u.pathname !== "/" ? u.pathname.slice(0, 16) : "");
+        return u.hostname.replace(/^www\./, '') + (u.pathname !== '/' ? u.pathname.slice(0, 14) : '');
       } catch (e) {
-        return url.slice(0, 24);
+        return url.slice(0, 22);
       }
     }
 
     function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function escapeAttr(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
     }
   </script>
 </body>
